@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
  *
  * 对应配置示例：
  *   ai-trust.chain.peers=127.0.0.1:20200
- *   ai-trust.chain.group=group0
+ *   ai-trust.chain.group=group1
  *   ai-trust.chain.cert-path=conf
  *   ai-trust.chain.use-sm-crypto=false
  *   ai-trust.contract.address=0x...
@@ -59,8 +59,12 @@ public class AiTrustProperties {
         /** 节点地址，多个用英文逗号分隔，例如 127.0.0.1:20200,127.0.0.1:20201 */
         private String peers = "127.0.0.1:20200";
 
-        /** 群组名。FISCO BCOS 默认 group0（对应控制台的 group1） */
-        private String group = "group0";
+        /**
+         * 群组名。v2（2.x）的群组从 1 开始编号，第一个群组就是 "group1"；
+         * v3 是从 0 开始，所以老配置里写的是 "group0"。
+         * BcosClientService.parseGroupId() 两种写法都认，"group0" 也会被解释成 1。
+         */
+        private String group = "group1";
 
         /**
          * 证书目录。
