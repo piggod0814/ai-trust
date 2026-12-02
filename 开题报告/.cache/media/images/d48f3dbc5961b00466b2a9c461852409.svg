@@ -1,0 +1,31 @@
+<svg width="1160" height="330" viewBox="0 0 1160 330" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#3D7BD9"/>
+    </marker>
+  </defs>
+
+  <!-- 前端层 -->
+  <rect x="30" y="20" width="1100" height="70" rx="8" fill="#E8EFF8" stroke="#1E4FA8" stroke-width="2"/>
+  <text x="60" y="60" font-size="20" fill="#0E3F8C" font-family="sans-serif" font-weight="bold">前端展示层 · Vue3</text>
+  <text x="900" y="60" font-size="16" fill="#4A5568" font-family="sans-serif">内容上传 · 存证展示 · 查证交互</text>
+
+  <line x1="580" y1="90" x2="580" y2="120" stroke="#3D7BD9" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 后端层 -->
+  <rect x="30" y="120" width="1100" height="70" rx="8" fill="#F0F5FC" stroke="#1E4FA8" stroke-width="2"/>
+  <text x="60" y="160" font-size="20" fill="#0E3F8C" font-family="sans-serif" font-weight="bold">后端服务层 · SpringBoot</text>
+  <text x="900" y="160" font-size="16" fill="#4A5568" font-family="sans-serif">REST 接口 · 业务逻辑 · SDK 调用</text>
+
+  <line x1="360" y1="190" x2="360" y2="220" stroke="#3D7BD9" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="800" y1="190" x2="800" y2="220" stroke="#3D7BD9" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 底层：链 + 指纹 -->
+  <rect x="30" y="220" width="540" height="90" rx="8" fill="#0E3F8C"/>
+  <text x="60" y="258" font-size="19" fill="#FFFFFF" font-family="sans-serif" font-weight="bold">区块链层 · FISCO BCOS</text>
+  <text x="60" y="286" font-size="15" fill="#C9D8F5" font-family="sans-serif">Solidity 智能合约 · 存证登记表 · 共识</text>
+
+  <rect x="630" y="220" width="500" height="90" rx="8" fill="#FFFFFF" stroke="#1E4FA8" stroke-width="2"/>
+  <text x="660" y="258" font-size="19" fill="#0E3F8C" font-family="sans-serif" font-weight="bold">指纹服务 · simhash / CLIP</text>
+  <text x="660" y="286" font-size="15" fill="#4A5568" font-family="sans-serif">内容 → 64 位指纹 · 相似度比对</text>
+</svg>

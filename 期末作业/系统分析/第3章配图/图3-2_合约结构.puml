@@ -1,0 +1,48 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 15
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.2
+skinparam classBorderColor #333333
+skinparam classBorderThickness 1.2
+skinparam classBackgroundColor #F7F7F7
+skinparam classFontSize 15
+skinparam classAttributeFontSize 14
+skinparam nodesep 45
+skinparam ranksep 55
+left to right direction
+skinparam ranksep 60
+
+class "Evidence" as EV <<struct>> {
+  + contentHash : string
+  + contentType : string
+  + model : string
+  + creator : string
+  + meta : string
+  + timestamp : uint256
+}
+
+class "AIContentEvidence" as CT <<contract>> {
+  - records : mapping(string => Evidence)
+  + store(contentHash, contentType,\n  model, creator, meta) : bool
+  + query(contentHash) : Evidence
+  + exists(contentHash) : bool
+  + count() : uint256
+}
+
+class "EvidenceStored" as ES <<event>> {
+  + contentHash : string
+  + contentType : string
+  + model : string
+  + creator : string
+  + meta : string
+  + timestamp : uint256
+}
+
+CT "1" *-- EV : records（0..*）
+CT ..> ES : emit
+
+@enduml

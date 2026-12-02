@@ -1,0 +1,49 @@
+<Slide style={{ width: 1280, height: 720, padding: '40px 40px 40px 40px', background: '#FFFFFF', flexDirection: 'column' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', height: 88, borderBottom: '3px solid #1E4FA8' }}>
+    <Box style={{ width: 6, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+    <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#0E3F8C', marginLeft: 16 }}>技术难点与对策</Text>
+    <Text style={{ fontSize: 16, color: '#8B97A8', marginLeft: 16, marginTop: 10 }}>04 难点与进度</Text>
+  </Box>
+
+  <Box style={{ flex: 1, flexDirection: 'row', gap: 36, marginTop: 28 }}>
+    {/* 左栏：难点 */}
+    <Box style={{ flex: 1, flexDirection: 'column', gap: 14 }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#D9534F' }}>面临的难点</Text>
+      {[
+        { t: '指纹鲁棒性', d: '轻微修改、压缩、缩放会导致普通哈希完全改变，如何稳定识别「同一内容」。' },
+        { t: '链上存证性能', d: '区块链出块有延迟、有 gas 开销，高频存证与查询的性能如何保证。' },
+        { t: '前后端 + 链联调', d: 'Vue3、SpringBoot、FISCO 链、指纹服务多端协同，接口与证书、版本易出错。' }
+      ].map((item) => (
+        <Box key={item.t} style={{ flexDirection: 'column', gap: 6, padding: '14px 20px', background: '#FDF3F2', borderRadius: 10, border: '1px solid #F0C4C1' }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230' }}>{item.t}</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.5 }}>{item.d}</Text>
+        </Box>
+      ))}
+    </Box>
+
+    {/* 中间箭头 */}
+    <Box style={{ justifyContent: 'center', alignItems: 'center' }}>
+      <Text style={{ fontSize: 36, color: '#3D7BD9' }}>→</Text>
+    </Box>
+
+    {/* 右栏：对策 */}
+    <Box style={{ flex: 1, flexDirection: 'column', gap: 14 }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8' }}>应对策略</Text>
+      {[
+        { t: '感知哈希 / 语义指纹', d: '采用 simhash、CLIP 等对局部修改不敏感的指纹算法，保证鲁棒性。' },
+        { t: '元数据精简上链', d: '链上只存指纹与关键元数据，大文件另存，兼顾性能与成本。' },
+        { t: '分层解耦 + 版本对齐', d: '前后端通过 REST 接口解耦，SDK 与链版本严格对齐，证书统一管理。' }
+      ].map((item) => (
+        <Box key={item.t} style={{ flexDirection: 'column', gap: 6, padding: '14px 20px', background: '#F0F5FC', borderRadius: 10, border: '1px solid #C9D8F5' }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230' }}>{item.t}</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.5 }}>{item.d}</Text>
+        </Box>
+      ))}
+    </Box>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>人工智能学院 · 区块链方向</Text>
+    <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>10 / 11</Text>
+  </Box>
+</Slide>

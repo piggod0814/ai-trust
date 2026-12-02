@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>原型3 存证记录页 — AI 内容存证平台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #eef0f4; font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #1d2433; padding: 28px 0; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 1240px; margin: 0 auto; }
+  .browser {
+    background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 18px 48px rgba(16, 24, 40, .16);
+  }
+  .chrome {
+    height: 38px; background: #f2f4f8; border-bottom: 1px solid #e5e8ef;
+    display: flex; align-items: center; padding: 0 14px; gap: 7px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .d1 { background: #ff5f57; } .d2 { background: #febc2e; } .d3 { background: #28c840; }
+  .addr {
+    flex: 1; margin-left: 14px; height: 24px; background: #fff;
+    border: 1px solid #e5e8ef; border-radius: 6px; font-size: 11.5px; color: #8b93a7;
+    display: flex; align-items: center; padding: 0 10px;
+  }
+
+  .topbar {
+    height: 62px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px; border-bottom: 1px solid #eef0f4;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #3b6cf6, #2650d8);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-name { font-size: 15px; font-weight: 700; }
+  .nav { display: flex; gap: 6px; }
+  .nav a { font-size: 13px; color: #5b6478; text-decoration: none; padding: 7px 14px; border-radius: 7px; }
+  .nav a.on { background: #eef3ff; color: #2b5ae8; font-weight: 700; }
+
+  .body { background: #fbfcfe; padding: 20px 26px 24px; }
+
+  .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .search {
+    flex: 0 0 300px; height: 36px; border: 1px solid #e2e6ee; border-radius: 8px;
+    background: #fff; display: flex; align-items: center; padding: 0 12px; gap: 8px;
+    font-size: 12.5px; color: #a8afc0;
+  }
+  .select {
+    height: 36px; border: 1px solid #e2e6ee; border-radius: 8px; background: #fff;
+    display: flex; align-items: center; padding: 0 12px; gap: 22px;
+    font-size: 12.5px; color: #4a5366;
+  }
+  .spacer { flex: 1; }
+  .sync-note { font-size: 11.5px; color: #98a0b3; }
+  .btn {
+    height: 36px; border-radius: 8px; border: 1px solid #c3d3f7; background: #fff;
+    color: #2b5ae8; font-size: 12.5px; font-weight: 700; font-family: inherit;
+    padding: 0 16px; display: inline-flex; align-items: center; gap: 6px;
+  }
+
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  thead th {
+    text-align: left; font-size: 11.5px; color: #7b839a; font-weight: 700;
+    padding: 11px 12px; background: #f7f9fc; border-bottom: 1px solid #e8ebf2;
+  }
+  thead th:first-child { border-radius: 9px 0 0 0; }
+  thead th:last-child { border-radius: 0 9px 0 0; text-align: right; }
+  tbody td {
+    padding: 13px 12px; font-size: 12.5px; border-bottom: 1px solid #f0f2f7;
+    color: #2b3242; vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: 1px solid #e8ebf2; }
+  .idx { color: #a8afc0; font-family: Consolas, monospace; font-size: 12px; }
+  .mono { font-family: Consolas, monospace; font-size: 11.5px; color: #4a5366; }
+  .muted { color: #b4b9c6; }
+  .right { text-align: right; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+  }
+  .chip.on { background: #eaf8f0; color: #12864f; border: 1px solid #cbead8; }
+  .chip.local { background: #fdf4e8; color: #a9711f; border: 1px solid #f2dfc4; }
+  .dotmark { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .link { font-size: 12px; color: #2b5ae8; }
+
+  .foot {
+    display: flex; align-items: center; gap: 12px; margin-top: 14px;
+    font-size: 11.5px; color: #98a0b3;
+  }
+  .pager { margin-left: auto; display: flex; gap: 6px; }
+  .pg {
+    min-width: 28px; height: 28px; border: 1px solid #e2e6ee; border-radius: 7px;
+    background: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #5b6478;
+  }
+  .pg.on { background: #eef3ff; border-color: #c3d3f7; color: #2b5ae8; font-weight: 700; }
+  .legend { margin-top: 10px; font-size: 11px; color: #98a0b3; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="browser">
+    <div class="chrome">
+      <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+      <div class="addr">localhost:5173/evidence/list</div>
+    </div>
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3l7 3v6c0 4.2-2.9 7.9-7 9-4.1-1.1-7-4.8-7-9V6l7-3z"
+                  stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M8.8 12.2l2.2 2.2 4.3-4.6" stroke="#fff" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-name">AI 内容存证平台</div>
+      </div>
+      <nav class="nav">
+        <a href="#">内容存证</a>
+        <a href="#">内容查证</a>
+        <a href="#" class="on">存证记录</a>
+      </nav>
+    </div>
+
+    <div class="body">
+      <div class="toolbar">
+        <div class="search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+            <circle cx="10.5" cy="10.5" r="6.5" stroke="#a8afc0" stroke-width="1.9"/>
+            <path d="M15.5 15.5L20 20" stroke="#a8afc0" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          按文件名或交易哈希搜索
+        </div>
+        <div class="select">全部状态 <span style="color:#a8afc0;">▾</span></div>
+        <div class="select">最近 30 天 <span style="color:#a8afc0;">▾</span></div>
+        <div class="spacer"></div>
+        <div class="sync-note">上次对账 12:03 · 链库一致</div>
+        <button class="btn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <path d="M20 11a8 8 0 10-2.3 5.7M20 5v6h-6" stroke="#2b5ae8" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          链库对账
+        </button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:56px;">#</th>
+            <th style="width:150px;">文件名</th>
+            <th style="width:120px;">存证状态</th>
+            <th style="width:96px;">区块高度</th>
+            <th>交易哈希</th>
+            <th style="width:150px;">存证时间</th>
+            <th style="width:70px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="idx">1</td>
+            <td>img14.jpg</td>
+            <td><span class="chip on"><span class="dotmark"></span>已上链</span></td>
+            <td class="mono">7</td>
+            <td class="mono">0x0e3b7c19a4f2d856…3d2f8461</td>
+            <td class="mono">2026-11-14 11:35:40</td>
+            <td class="right"><span class="link">查看</span></td>
+          </tr>
+          <tr>
+            <td class="idx">2</td>
+            <td>img20.jpg</td>
+            <td><span class="chip on"><span class="dotmark"></span>已上链</span></td>
+            <td class="mono">6</td>
+            <td class="mono">0x7a19b3c04d8e5217…b1c72c04</td>
+            <td class="mono">2026-11-13 09:12:07</td>
+            <td class="right"><span class="link">查看</span></td>
+          </tr>
+          <tr>
+            <td class="idx">3</td>
+            <td>img07.jpg</td>
+            <td><span class="chip on"><span class="dotmark"></span>已上链</span></td>
+            <td class="mono">5</td>
+            <td class="mono">0x31d8e6f2a970bc41…2e8f9f5b</td>
+            <td class="mono">2026-11-12 16:40:22</td>
+            <td class="right"><span class="link">查看</span></td>
+          </tr>
+          <tr>
+            <td class="idx">4</td>
+            <td>test-01.png</td>
+            <td><span class="chip local"><span class="dotmark"></span>仅本地</span></td>
+            <td class="muted">—</td>
+            <td class="muted">历史补录，链上已有同指纹</td>
+            <td class="mono">2026-11-10 14:02:11</td>
+            <td class="right"><span class="link">查看</span></td>
+          </tr>
+          <tr>
+            <td class="idx">5</td>
+            <td>img02.jpg</td>
+            <td><span class="chip on"><span class="dotmark"></span>已上链</span></td>
+            <td class="mono">4</td>
+            <td class="mono">0x8c40d1a7f3b926e5…c471ae90</td>
+            <td class="mono">2026-11-08 10:21:39</td>
+            <td class="right"><span class="link">查看</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="foot">
+        共 5 条记录 · 链上 count 与本地库一致
+        <div class="pager">
+          <div class="pg">‹</div>
+          <div class="pg on">1</div>
+          <div class="pg">›</div>
+        </div>
+      </div>
+
+      <div class="legend">
+        「仅本地」表示该记录在本地库存在、链上已有同一指纹的存证，因此未重复上链，交易哈希为空。<br>
+        点击「链库对账」会逐条核对链上是否真的存在对应记录，不存在则判定为库中残留并清除。
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

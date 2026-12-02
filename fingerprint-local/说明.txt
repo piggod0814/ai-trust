@@ -1,0 +1,80 @@
+本地指纹服务（队友服务的离线替身）
+==================================
+
+【这是什么】
+队友的 CLIP 指纹服务跑在他自己电脑上，经 cpolar 隧道暴露。他一关机，隧道域名就失效，
+本机后端的「上传存证 / 查证」两条链路立刻断掉，你一个人没法做实验。
+本目录在本机复刻同一个接口协议，让后端可以独立跑通全链路。
+
+【重要】这是开发自测用的本地替身，不参与交付。
+交付物仍是：后端代码 + 链上合约。本目录不要写进论文、不要提交给老师。
+
+------------------------------------------------------------
+
+怎么启动
+--------
+双击「启动本地指纹服务.bat」，看到下面这行就绪：
+
+    模型加载完成，耗时 xx.xs
+    Uvicorn running on http://127.0.0.1:8100
+
+浏览器打开 http://127.0.0.1:8100 可以看状态页。
+第一次启动要加载 600MB 模型，约 10～30 秒；之后每次启动仍需重新加载（约 10 秒）。
+
+怎么让后端用它
+--------------
+改 backend/src/main/resources/application.properties，找到这一行（已默认改好，不用动）：
+
+    ai-trust.fingerprint.base-url=http://127.0.0.1:8100
+
+改完重启后端（双击 ai-trust\启动后端.bat，它会自动检查 8100 在不在）。
+临时切回队友的服务不用改文件，用 ai-trust\启动后端(用队友指纹).bat 带上地址即可。
+
+自测方法
+--------
+curl 测单个指纹：
+    curl -X POST -F "file_a=@某张图.jpg" http://127.0.0.1:8100/api/fingerprint
+
+curl 测两张图相似度：
+    curl -X POST -F "file_a=@图A.jpg" -F "file_b=@图B.jpg" http://127.0.0.1:8100/api/fingerprint
+
+返回里 data.compare.similarity 就是余弦相似度，>= 0.8726 判为同源。
+
+------------------------------------------------------------
+
+和队友服务的差异（出问题先看这段）
+--------------------------------
+1. 模型相同（openai/clip-vit-base-patch32），但推理后端若有微小差异，
+   向量末位可能有 1e-6 级浮点误差 → SHA-256 摘要不同。
+   后果：同一条内容在本机重算，链上按 fingerprintKey 查不到（key 变了），
+   但按向量相似度检索仍能匹配（0.9999+）。
+   所以：本机产生的记录和队友产生的记录不要混在一起做「按 key 查重」的验证。
+
+2. 队友服务首次调用要 13～26 秒（懒加载）；本服务启动即预热，之后每次 1～3 秒。
+
+3. 本服务额外提供 GET /api/health 和状态首页，队友那份没有（返回 404）。
+   这两个是给人看的，不影响协议兼容。
+
+------------------------------------------------------------
+
+目录内容
+--------
+app.py                         服务本体（约 270 行，含协议注释）
+models\clip-vit-base-patch32\  CLIP 权重 581MB（普通目录，不是 HF 缓存目录）
+.venv\                         Python 虚拟环境（继承系统 fastapi/numpy/pillow，
+                               内含 torch 2.15.0+cpu、transformers 5.24.0）
+install.log                    安装日志
+server.log                     最近一次运行的日志（报错先看这个）
+启动本地指纹服务.bat            双击启动
+requirements.txt               依赖清单（重装环境时用）
+
+重装环境（换电脑 / 删了 .venv）
+------------------------------
+    python -m venv .venv --system-site-packages
+    .venv\Scripts\python.exe -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+权重丢了（models 目录为空）时：
+    set HF_ENDPOINT=https://hf-mirror.com
+    .venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('openai/clip-vit-base-patch32', local_dir='models/clip-vit-base-patch32', allow_patterns=['*.json','*.txt','pytorch_model.bin'])"
+
+（HuggingFace 官网在这台机器上不通，必须走 hf-mirror；约 605MB，2 分钟）

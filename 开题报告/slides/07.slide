@@ -1,0 +1,29 @@
+<Slide style={{ width: 1280, height: 720, padding: '40px 40px 40px 40px', background: '#FFFFFF', flexDirection: 'column' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', height: 88, borderBottom: '3px solid #1E4FA8' }}>
+    <Box style={{ width: 6, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+    <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#0E3F8C', marginLeft: 16 }}>技术方案 · 系统总体架构</Text>
+    <Text style={{ fontSize: 16, color: '#8B97A8', marginLeft: 16, marginTop: 10 }}>03 技术方案</Text>
+  </Box>
+
+  <Box style={{ flex: 1, flexDirection: 'column', gap: 18, marginTop: 24 }}>
+    <Image src="assets/arch_diagram.svg" style={{ width: 1160, height: 330 }} />
+
+    <Box style={{ flexDirection: 'row', gap: 18 }}>
+      {[
+        { t: '内容 → 指纹', d: '上传内容后，调用指纹服务提取 64 位 simhash 指纹。' },
+        { t: '指纹 → 上链', d: '指纹 + 元数据打包，经后端调用合约 store 存证。' },
+        { t: '指纹 → 查证', d: '凭指纹查询链上登记表，返回来源与元数据。' }
+      ].map((s) => (
+        <Box key={s.t} style={{ flex: 1, flexDirection: 'column', gap: 6, padding: '14px 20px', background: '#F7F9FC', borderRadius: 10, border: '1px solid #E5E7EB' }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>{s.t}</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.5 }}>{s.d}</Text>
+        </Box>
+      ))}
+    </Box>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>人工智能学院 · 区块链方向</Text>
+    <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>07 / 11</Text>
+  </Box>
+</Slide>

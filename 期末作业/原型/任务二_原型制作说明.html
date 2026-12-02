@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>期末作业（任务二）原型制作 — 张泽学</title>
+<style>
+  @page { size: A4; margin: 17mm 15mm 15mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: #1d2433;
+    font-family: "Microsoft YaHei", "SimSun", serif;
+    font-size: 10.5pt; line-height: 1.62;
+  }
+  h1 { font-size: 19pt; text-align: center; margin: 0 0 4px; letter-spacing: 1px; }
+  .sub { text-align: center; font-size: 10pt; color: #6b7488; margin-bottom: 4px; }
+  .meta {
+    text-align: center; font-size: 9.5pt; color: #8b93a7;
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1.5px solid #2b5ae8;
+  }
+  h2 {
+    font-size: 12.5pt; margin: 15px 0 7px; padding-left: 9px;
+    border-left: 4px solid #2b5ae8; line-height: 1.4; page-break-after: avoid;
+  }
+  h3 { font-size: 10.5pt; margin: 12px 0 5px; color: #2b3242; page-break-after: avoid; }
+  p { margin: 6px 0; text-align: justify; }
+  ul { margin: 5px 0 5px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.3pt; margin: 8px 0;
+          page-break-inside: avoid; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 0.7px solid #ccd3e0; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #f2f5fb; font-weight: 700; color: #33405c; }
+  code { font-family: Consolas, monospace; font-size: 9pt; color: #b0341a; }
+  figure { margin: 12px 0 10px; page-break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 0.7px solid #d8dde8; border-radius: 3px; margin: 0 auto; }
+  figure.narrow img { width: 92%; }
+  h2.brk { page-break-before: always; margin-top: 0; }
+  figcaption { font-size: 9pt; color: #5b6478; text-align: center; margin-top: 6px; }
+  .note {
+    background: #f5f8ff; border-left: 3px solid #7f9cf0; padding: 8px 11px;
+    font-size: 9.5pt; margin: 10px 0; color: #2f3f5e;
+  }
+  .brk { page-break-before: always; }
+  .kv-table td:first-child { width: 26%; background: #fafbfe; font-weight: 700; color: #33405c; }
+</style>
+</head>
+<body>
+
+<h1>期末作业（任务二）：原型制作</h1>
+<div class="sub">基于情景的用例建模与原型制作 · 个人作业</div>
+<div class="meta">项目：AI 内容存证平台　|　姓名：张泽学　|　学号：202426703027　|　日期：2026 年 11 月 14 日</div>
+
+<h2>一、原型说明</h2>
+
+<h3>1.1 制作范围</h3>
+<p>本人在本项目中负责「内容存证」模块，具体包括内容指纹计算、库内查重、区块链上链与存证凭据返回。
+因此本原型只覆盖该模块在界面上露出的三个页面，不涉及组内成员负责的账号、权限等其他模块：</p>
+<table>
+  <tr><th style="width:15%;">页面</th><th style="width:30%;">对应接口</th><th>核心元素</th></tr>
+  <tr><td>存证页</td><td><code>POST /upload</code></td><td>上传区、查重刻度条、存证凭据卡</td></tr>
+  <tr><td>查证页</td><td><code>POST /query-by-file</code></td><td>上传区、命中与未命中两种结果态</td></tr>
+  <tr><td>记录列表页</td><td><code>GET /list</code>、<code>GET /reconcile</code></td><td>筛选栏、记录表、存证状态列、链库对账按钮</td></tr>
+</table>
+<p style="font-size:9.3pt;color:#5b6478;">接口前缀均为 <code>/api/evidence</code>。三个页面共同构成一条完整的业务闭环：<b>存进去 → 查得到 → 管得住</b>。
+原型中的每个界面元素，都能对应到本人实现的接口返回字段，不存在只为好看而添加的占位内容。
+三张图与任务一四张 UML 图的对应关系见第 6 节。</p>
+
+<h3>1.2 制作工具</h3>
+<p><b>代码化高保真原型</b>：用 HTML + CSS 编写页面，在 1296 像素宽的桌面视口渲染后导出为 PNG。
+成品与 Axure、Figma 导出的界面图性质相同，均为不可交互的静态页面图，区别仅在于元素的位置与尺寸由代码数值控制，而非鼠标拖拽。</p>
+<p>不用拖拽式工具，是因为本模块界面有三处需精确控制：<b>64 位指纹摘要</b>要等宽对齐，改一位即需重排；
+<b>刻度条上 0.7960 与 0.8726 两个标记</b>必须落在精确的百分比位置；<b>三页共用一套色板字号</b>，代码化天然一致。
+界面参数均已数值化（视口宽 1296、卡片圆角 12px、正文 13px / 行高 1.6、主色 <code>#2b5ae8</code>），可在任意工具中一比一复刻。</p>
+
+<h3>1.3 保真度与数据来源</h3>
+<p>本原型属于<b>高保真静态原型</b>：有真实的配色、字号、间距与真实业务文案，视觉上接近最终产品截图，
+但不包含可点击的逻辑跳转（页面的跳转关系见第 5 节说明）。</p>
+<p>原型中的数值不是随手编的占位符，而是取自本项目真实链路的实测结果：</p>
+<table class="kv-table">
+  <tr><td>语义指纹</td><td>CLIP ViT-B/32，512 维 float32，L2 归一化后入库</td></tr>
+  <tr><td>相似度实测值</td><td>同一张图为 1.000000；经过压缩、缩放、裁剪后仍在 0.987 以上；不同内容为 0.796017</td></tr>
+  <tr><td>判定阈值</td><td>0.8726（服务端标定值）</td></tr>
+  <tr><td>链上信息</td><td>FISCO BCOS 群组 1，合约地址 0x4721d1a7…c104194，区块高度、交易哈希均由真实回执取得</td></tr>
+</table>
+<p>仅交易哈希与指纹摘要的具体字符为示例值（真实值过长，且属于运行数据）。</p>
+
+<h2 class="brk">二、存证页</h2>
+<figure>
+  <img src="图5_原型1_存证页.png" alt="存证页原型">
+  <figcaption>图 1　存证页：上传 → 查重 → 上链 → 返回凭据</figcaption>
+</figure>
+
+<p>页面分左右两栏：左栏是用户唯一的操作入口（放文件、点按钮），右栏是系统给出的全部结论。
+用户提交后不需要刷新页面，右栏由「查重判定」和「存证凭据」两张卡片组成，分别回答「这条内容是不是新的」和「它现在在哪条链的哪个块里」。</p>
+
+<table>
+  <tr><th style="width:10%;">编号</th><th style="width:24%;">界面元素</th><th>设计说明与字段来源</th></tr>
+  <tr><td>①</td><td>上传区 + 已选文件</td>
+      <td>只收单个文件，限制 10 MB。文件行显示尺寸与体积，让用户确认传的是原图而非缩略图——因为指纹对内容敏感。</td></tr>
+  <tr><td>②</td><td>相似度刻度条</td>
+      <td>指针标出本次最高相似度 0.7960，虚线标出阈值 0.8726。把「判定边界」画出来，用户能直观看出差距，而不是只看到「通过 / 不通过」。</td></tr>
+  <tr><td>③</td><td>指纹摘要</td>
+      <td><code>SHA-256(指纹向量字节)</code>，64 位十六进制，作为链上唯一键。原始 512 维向量只留在本地库，不上链。</td></tr>
+  <tr><td>④</td><td>存证凭据卡</td>
+      <td>交易哈希、区块高度、上链时间、合约地址均来自合约写入回执。上链时间取链上 <code>block.timestamp</code>，不取本机时间，避免本机时钟可被篡改的争议。</td></tr>
+</table>
+
+<div class="note">
+<b>为什么「查重」要在存证之前显示：</b>如果内容与库中已有记录高度相似，系统会直接返回「已存在」并给出原记录的凭据，
+不再重复上链。这既节省链上资源，也避免同一条内容出现两份互相矛盾的时间证明。
+</div>
+
+<h2 class="brk">三、查证页</h2>
+<p>查证页只有一个操作，却有两种完全不同的结果。原型把两种状态都画出来，是因为「查不到」在业务上是<b>正常结果</b>，
+不是系统故障——这一点如果界面上不说清楚，用户会以为系统坏了。</p>
+
+<figure class="narrow">
+  <img src="图6_原型2_查证页.png" alt="查证页原型（两种状态）">
+  <figcaption>图 2　查证页：上为命中状态，下为未命中状态</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:10%;">编号</th><th style="width:24%;">界面元素</th><th>设计说明与字段来源</th></tr>
+  <tr><td>①</td><td>命中的结果卡</td>
+      <td>绿色「已存证」徽章 + 相似度 1.0000 + 原记录的文件名、区块高度、交易哈希、指纹摘要。用户拿到这四项就能对外主张在先性。</td></tr>
+  <tr><td>②</td><td>命中态的说明文案</td>
+      <td>解释「1.0000 表示同一张图」「压缩缩放后仍在 0.99 以上仍会命中」，避免用户误以为只有字节完全一致才算命中。</td></tr>
+  <tr><td>③</td><td>未命中的结果卡</td>
+      <td>灰色「未找到记录」徽章 + 最高相似度 0.7960 + 阈值 0.8726 + 比对记录数 5。把比对过程的数据摊开，让结论可复核。</td></tr>
+  <tr><td>④</td><td>未命中态的引导</td>
+      <td>明确写「这不是系统故障」，并给出「去存证」按钮，把查不到的用户直接导向存证流程，而不是让人卡在死胡同。</td></tr>
+</table>
+
+<p>接口语义上，未命中返回 <code>found = false</code> 且响应码为 0（业务成功），只有指纹服务不可用或链连接失败时才返回 <code>code = 503</code>。
+界面对应地区分这两种情况：前者正常展示结果卡，后者才弹错误提示。</p>
+
+<h2 class="brk">四、记录列表页</h2>
+<figure>
+  <img src="图7_原型3_记录列表页.png" alt="记录列表页原型">
+  <figcaption>图 3　记录列表页：记录检索、状态标识与链库对账</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:22%;">界面元素</th><th>设计说明</th></tr>
+  <tr><td>搜索与筛选栏</td><td>支持按文件名或交易哈希搜索，可按状态与时间范围过滤。存证记录会随时间增长，没有检索能力就只是一张死表。</td></tr>
+  <tr><td>存证状态列</td><td>只有两种状态：「已上链」（绿）与「仅本地」（橙）。<b>状态列是整个页面最有信息量的地方</b>，见下方说明。</td></tr>
+  <tr><td>链库对账按钮</td><td>逐条回链核对本地库中的记录是否真实存在，若链上查不到则判定为库中残留并清除；顶部显示上次对账时间与结论。</td></tr>
+  <tr><td>表尾统计</td><td>「共 5 条记录 · 链上 count 与本地库一致」，让用户随时知道两边是否对齐。</td></tr>
+</table>
+
+<div class="note">
+<b>为什么会有「仅本地」这一状态：</b>本系统在补充历史数据时，某些内容在链上已存在同一指纹，
+此时不重复上链，只在本地库补一条记录以便检索，于是该条记录的交易哈希为空。
+这类记录是链库不一致的典型来源，也是「链库对账」功能存在的理由。
+如果界面上不把它单独标出来，用户点进去看到一串空的哈希，会误判为数据损坏。
+</div>
+
+<h2 class="brk">五、页面之间的流程</h2>
+<p>三个页面构成一条闭环，跳转关系如下：</p>
+<ul>
+  <li>用户在<b>存证页</b>完成存证后，凭据卡上的哈希可直接链接到<b>记录列表页</b>并定位到该行；</li>
+  <li>记录列表页的「查看」进入详情，可再次发起<b>查证</b>；</li>
+  <li>用户在<b>查证页</b>得到「未命中」时，通过「去存证」按钮回到<b>存证页</b>，形成回路。</li>
+</ul>
+<p>这条闭环与任务一的活动图（情景 S-1）完全对应：活动图中的每一个判定节点，在原型上都能找到一个具体的界面位置——
+格式校验对应上传区的错误提示，「是否已存在」对应查重刻度条，「回执状态」对应凭据卡上的「已上链」徽章。
+换句话说，任务一画的是流程，任务二画的是这个流程落在屏幕上长什么样。</p>
+
+<h2>六、与原型的对应关系小结</h2>
+<table>
+  <tr><th style="width:30%;">任务一的图</th><th>在原型中的落点</th></tr>
+  <tr><td>用例图</td><td>「上传存证」「内容查证」「查询记录」三个用例，分别对应三个页面</td></tr>
+  <tr><td>活动图（情景 S-1）</td><td>存证页从上传到凭据的完整链路，含格式校验与查重两个判定分支</td></tr>
+  <tr><td>顺序图</td><td>查证页的两种结果，对应顺序图中「幂等返回」与「新上链」两条消息路径</td></tr>
+  <tr><td>状态图</td><td>记录列表页的「已上链 / 仅本地」状态标识，对应 pending、confirmed、failed 三态的展示层简化</td></tr>
+</table>
+<p style="font-size:9.3pt;color:#5b6478;">三张原型覆盖本人负责模块的全部界面，与任务一的四张图互为印证：任务一说清「流程怎么走、判定在哪一步发生」，
+原型说清「流程落在哪块屏幕上、用户看到什么」。两者是同一份逻辑的两种视角，不是重复劳动。
+交付前端后，页面字段与接口返回结构一一对应，不需要再追加字段。</p>
+
+</body>
+</html>

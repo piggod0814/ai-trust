@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="572" viewBox="0 0 760 572">
+<defs>
+<marker id="filled" markerWidth="12" markerHeight="12" refX="10" refY="4.5" orient="auto">
+  <path d="M0,0 L10,4.5 L0,9 z" fill="#000000"/>
+</marker>
+<marker id="open" markerWidth="12" markerHeight="12" refX="10" refY="4.5" orient="auto">
+  <path d="M0,0 L10,4.5 L0,9" fill="none" stroke="#000000" stroke-width="1.2"/>
+</marker>
+</defs>
+<rect width="760" height="572" fill="#ffffff"/>
+<rect x="18.0" y="28" width="124" height="32" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+<text x="80" y="49" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">:Web 前端</text>
+<line x1="80" y1="60" x2="80" y2="558" stroke="#000000" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="206.0" y="28" width="124" height="32" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+<text x="268" y="49" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">:EvidenceService</text>
+<line x1="268" y1="60" x2="268" y2="558" stroke="#000000" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="408.0" y="28" width="124" height="44" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+<text x="470" y="47" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">指纹服务</text>
+<text x="470" y="61" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">(FastAPI)</text>
+<line x1="470" y1="72" x2="470" y2="558" stroke="#000000" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="602.0" y="28" width="124" height="44" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+<text x="664" y="47" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">:AIContentEvidence</text>
+<text x="664" y="61" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">(合约)</text>
+<line x1="664" y1="72" x2="664" y2="558" stroke="#000000" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="75" y="82" width="10" height="444" fill="#ffffff" stroke="#000000" stroke-width="0.8"/>
+<rect x="263" y="82" width="10" height="444" fill="#ffffff" stroke="#000000" stroke-width="0.8"/>
+<rect x="465" y="124" width="10" height="60" fill="#ffffff" stroke="#000000" stroke-width="0.8"/>
+<rect x="659" y="254" width="10" height="60" fill="#ffffff" stroke="#000000" stroke-width="0.8"/>
+<rect x="212" y="343" width="508" height="129" fill="none" stroke="#000000" stroke-width="1.1"/>
+<path d="M212,343 h46 v11 l-6,6 h-40 z" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+<text x="235.0" y="355.5" text-anchor="middle" font-size="11" font-weight="700" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">alt</text>
+<text x="272" y="355.5" font-size="11" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">[链上命中]</text>
+<line x1="212" y1="419" x2="720" y2="419" stroke="#000000" stroke-width="1" stroke-dasharray="5,3"/>
+<text x="223" y="434" font-size="11" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">[require "evidence not found"]</text>
+<line x1="85" y1="90" x2="263" y2="90" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="74.39999999999995" y="73" width="199.2000000000001" height="12" fill="#ffffff"/>
+<text x="174.0" y="84" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">POST /evidence/query-by-file</text>
+<line x1="273" y1="132" x2="465" y2="132" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="293.54999999999995" y="115" width="150.90000000000006" height="12" fill="#ffffff"/>
+<text x="369.0" y="126" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">POST /api/fingerprint</text>
+<line x1="465" y1="174" x2="273" y2="174" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="303.9" y="157" width="130.20000000000005" height="12" fill="#ffffff"/>
+<text x="369.0" y="168" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">vector_hex + model</text>
+<path d="M273,216 h36 v20 h-36" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="314" y="219" width="156.3" height="14" fill="#ffffff"/>
+<text x="316" y="229" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">key = SHA-256(向量字节)</text>
+<line x1="273" y1="262" x2="659" y2="262" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="394.0" y="245" width="144.00000000000006" height="12" fill="#ffffff"/>
+<text x="466.0" y="256" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">query(key)  eth_call</text>
+<line x1="659" y1="304" x2="273" y2="304" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="413.65" y="287" width="104.7" height="12" fill="#ffffff"/>
+<text x="466.0" y="298" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">Evidence 五字段</text>
+<path d="M273,380 h36 v20 h-36" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="314" y="383" width="86.80000000000001" height="14" fill="#ffffff"/>
+<text x="316" y="393" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">found = true</text>
+<path d="M273,448 h36 v20 h-36" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="314" y="451" width="166.9" height="14" fill="#ffffff"/>
+<text x="316" y="461" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">found = false（业务结果）</text>
+<line x1="263" y1="516" x2="85" y2="516" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="101.99999999999997" y="499" width="144.00000000000006" height="12" fill="#ffffff"/>
+<text x="174.0" y="510" text-anchor="middle" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">{found, record, key}</text>
+</svg>

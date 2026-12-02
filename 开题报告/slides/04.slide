@@ -1,0 +1,62 @@
+<Slide style={{ width: 1280, height: 720, padding: '40px 40px 40px 40px', background: '#FFFFFF', flexDirection: 'column' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', height: 88, borderBottom: '3px solid #1E4FA8' }}>
+    <Box style={{ width: 6, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+    <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#0E3F8C', marginLeft: 16 }}>问题痛点</Text>
+    <Text style={{ fontSize: 16, color: '#8B97A8', marginLeft: 16, marginTop: 10 }}>01 选题背景与意义</Text>
+  </Box>
+
+  <Box style={{ flex: 1, flexDirection: 'row', gap: 36, marginTop: 28 }}>
+    {/* 左栏（宽）：三大痛点 */}
+    <Box style={{ flex: 1.5, flexDirection: 'column', gap: 18 }}>
+      <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>
+        现有内容标识手段的三个核心缺陷
+      </Text>
+
+      {[
+        { n: '痛点一', t: '内容可篡改、无防伪', d: '普通数字内容可被轻易修改、复制、伪造，缺乏防篡改的技术保障，无法证明「这份内容就是最初生成的那份」。' },
+        { n: '痛点二', t: '中心化标识不透明', d: '现有标识多由单一平台或机构维护，数据可被单方增删改，缺乏公开可验证性，公信力不足。' },
+        { n: '痛点三', t: '缺乏生成溯源', d: 'AI 内容发布后难以追溯其生成者、生成模型、生成时间，真假混编时无法有效定位来源。' }
+      ].map((item) => (
+        <Box key={item.n} style={{ flexDirection: 'row', gap: 16, padding: '16px 20px', background: '#F7F9FC', borderRadius: 10, border: '1px solid #E5E7EB' }}>
+          <Box style={{ width: 76, padding: '4px 0', background: '#1E4FA8', borderRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 15, color: '#FFFFFF', fontWeight: 'bold' }}>{item.n}</Text>
+          </Box>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>{item.t}</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5, marginTop: 4 }}>{item.d}</Text>
+          </Box>
+        </Box>
+      ))}
+    </Box>
+
+    {/* 右栏（窄）：示意 + 小结 */}
+    <Box style={{ flex: 1, flexDirection: 'column', gap: 16, justifyContent: 'center' }}>
+      <svg width="100%" height="220" viewBox='0 0 400 220'>
+        <rect x='0' y='0' width='400' height='220' rx='10' fill='#F0F5FC' />
+        <rect x='30' y='40' width='150' height='70' rx='6' fill='#FFFFFF' stroke='#D6DCE5' strokeWidth='2' />
+        <text x='105' y='82' text-anchor='middle' font-size='16' fill='#4A5568' font-family='sans-serif'>内容</text>
+        <line x1='180' y1='75' x2='215' y2='75' stroke='#D9534F' stroke-width='2' marker-end='url(#arrow)' />
+        <rect x='220' y='40' width='150' height='70' rx='6' fill='#FFFFFF' stroke='#D9534F' strokeWidth='2' />
+        <text x='295' y='82' text-anchor='middle' font-size='16' fill='#D9534F' font-family='sans-serif'>被篡改</text>
+        <text x='200' y='150' text-anchor='middle' font-size='15' fill='#8B97A8' font-family='sans-serif'>篡改后内容与原内容无法区分</text>
+        <text x='200' y='195' text-anchor='middle' font-size='14' fill='#1E4FA8' font-family='sans-serif' font-weight='bold'>缺少可信标识 → 无法验真</text>
+        <defs>
+          <marker id='arrow' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'>
+            <path d='M0,0 L6,3 L0,6 Z' fill='#D9534F'/>
+          </marker>
+        </defs>
+      </svg>
+
+      <Box style={{ padding: '16px 20px', background: '#0E3F8C', borderRadius: 8 }}>
+        <Text style={{ fontSize: 16, color: '#FFFFFF', lineHeight: 1.5, fontWeight: 'bold' }}>
+          核心矛盾：AI 让内容生产成本趋近于零，却没有配套的可信标识机制来证明「内容从何而来、是否被篡改」。
+        </Text>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>人工智能学院 · 区块链方向</Text>
+    <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>04 / 11</Text>
+  </Box>
+</Slide>

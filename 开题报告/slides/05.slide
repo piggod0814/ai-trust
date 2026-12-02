@@ -1,0 +1,41 @@
+<Slide style={{ width: 1280, height: 720, padding: '40px 40px 40px 40px', background: '#FFFFFF', flexDirection: 'column' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', height: 88, borderBottom: '3px solid #1E4FA8' }}>
+    <Box style={{ width: 6, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+    <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#0E3F8C', marginLeft: 16 }}>研究意义与目标</Text>
+    <Text style={{ fontSize: 16, color: '#8B97A8', marginLeft: 16, marginTop: 10 }}>01 选题背景与意义</Text>
+  </Box>
+
+  <Box style={{ flex: 1, flexDirection: 'column', gap: 28, marginTop: 40, alignItems: 'center', justifyContent: 'center' }}>
+    <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1A2230', textAlign: 'center', lineHeight: 1.4 }}>
+      让每一段 AI 生成内容，都拥有一张<br />可验证、不可篡改的「数字身份证」
+    </Text>
+
+    <Box style={{ flexDirection: 'row', gap: 60, alignItems: 'center', marginTop: 8 }}>
+      <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+        <Text style={{ fontSize: 64, fontWeight: 'bold', color: '#1E4FA8', lineHeight: 1 }}>存证</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568' }}>生成即上链</Text>
+      </Box>
+      <Text style={{ fontSize: 36, color: '#3D7BD9' }}>→</Text>
+      <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+        <Text style={{ fontSize: 64, fontWeight: 'bold', color: '#1E4FA8', lineHeight: 1 }}>验真</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568' }}>指纹可反查</Text>
+      </Box>
+      <Text style={{ fontSize: 36, color: '#3D7BD9' }}>→</Text>
+      <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+        <Text style={{ fontSize: 64, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1 }}>可信</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568' }}>来源可追溯</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ padding: '18px 28px', background: '#E8EFF8', borderRadius: 10, maxWidth: 900 }}>
+      <Text style={{ fontSize: 18, color: '#0E3F8C', lineHeight: 1.6, textAlign: 'center' }}>
+        研究目标：构建一套基于区块链的 AI 内容可信标识系统——内容生成时提取指纹并上链存证，查询时凭指纹验证其来源与真实性，从根本上解决 AI 内容的可信问题。
+      </Text>
+    </Box>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>人工智能学院 · 区块链方向</Text>
+    <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>05 / 11</Text>
+  </Box>
+</Slide>

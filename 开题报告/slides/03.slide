@@ -1,0 +1,62 @@
+<Slide style={{ width: 1280, height: 720, padding: '40px 40px 40px 40px', background: '#FFFFFF', flexDirection: 'column' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', height: 88, borderBottom: '3px solid #1E4FA8' }}>
+    <Box style={{ width: 6, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+    <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#0E3F8C', marginLeft: 16 }}>选题背景</Text>
+    <Text style={{ fontSize: 16, color: '#8B97A8', marginLeft: 16, marginTop: 10 }}>01 选题背景与意义</Text>
+  </Box>
+
+  <Box style={{ flex: 1, flexDirection: 'row', gap: 40, marginTop: 28, alignItems: 'center' }}>
+    {/* 左侧：对比占位图 */}
+    <Box style={{ width: 560, flexDirection: 'column', gap: 12 }}>
+      <Image src="assets/compare_placeholder.svg" style={{ width: 560, height: 388 }} />
+      <Text style={{ fontSize: 14, color: '#8B97A8', textAlign: 'center' }}>图：同一场景的原始图像与 AI 生成图像对比</Text>
+    </Box>
+
+    {/* 右侧：文字 + 数据 */}
+    <Box style={{ flex: 1, flexDirection: 'column', gap: 24 }}>
+      <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1A2230', lineHeight: 1.4 }}>
+        人类肉眼已无法可靠区分 AI 生成内容与真实内容
+      </Text>
+
+      <Box style={{ flexDirection: 'column', gap: 18 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
+          <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', lineHeight: 1 }}>48.2%</Text>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>
+              人类区分 AI 人脸与真人人脸的准确率（PNAS 2022，315 人实验），低于随机猜测的 50%。
+            </Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
+          <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', lineHeight: 1 }}>68%</Text>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>
+              消费者难以区分 AI 生成图片与真实照片的比例（MIT / Adobe 联合研究，2024）。
+            </Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
+          <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#D9534F', lineHeight: 1 }}>17000%</Text>
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>
+              2020—2025 年 AI 合成媒体量的增长幅度（Deloitte，2025），生成内容规模爆炸式增长。
+            </Text>
+          </Box>
+        </Box>
+      </Box>
+
+      <Box style={{ padding: '14px 20px', background: '#E8EFF8', borderRadius: 8, borderLeft: '4px solid #1E4FA8' }}>
+        <Text style={{ fontSize: 17, color: '#0E3F8C', fontWeight: 'bold', lineHeight: 1.5 }}>
+          结论：识别 AI 生成内容，靠人眼已经不可行，必须借助技术手段建立可信标识。
+        </Text>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>人工智能学院 · 区块链方向</Text>
+    <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>03 / 11</Text>
+  </Box>
+</Slide>

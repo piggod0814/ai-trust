@@ -1,0 +1,37 @@
+<Slide style={{ width: 1280, height: 720, padding: 0, background: '#0E3F8C', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', position: 'relative' }}>
+  <svg width={400} height={400} viewBox='0 0 400 400' style={{ position: 'absolute', top: 40, right: 40, opacity: 0.08 }}>
+    <circle cx='200' cy='200' r='40' fill='none' stroke='#FFFFFF' strokeWidth='3' />
+    <circle cx='200' cy='200' r='62' fill='none' stroke='#FFFFFF' strokeWidth='3' />
+    <circle cx='200' cy='200' r='84' fill='none' stroke='#FFFFFF' strokeWidth='3' />
+    <circle cx='200' cy='200' r='106' fill='none' stroke='#FFFFFF' strokeWidth='3' />
+    <circle cx='200' cy='200' r='128' fill='none' stroke='#FFFFFF' strokeWidth='3' />
+    <circle cx='200' cy='200' r='150' fill='none' stroke='#FFFFFF' strokeWidth='3' />
+    <circle cx='200' cy='200' r='172' fill='none' stroke='#FFFFFF' strokeWidth='3' />
+    <circle cx='200' cy='200' r='18' fill='#FFFFFF' />
+  </svg>
+
+  <Box style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 8, background: '#1E4FA8' }} />
+
+  <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 22, position: 'relative', zIndex: 1, padding: '0 60px' }}>
+    <Text style={{ fontSize: 20, color: '#9BB6E8', letterSpacing: 5, fontWeight: 'bold' }}>
+      人工智能学院 · 区块链方向 · 开题报告
+    </Text>
+
+    <Text style={{ fontSize: 46, color: '#FFFFFF', fontWeight: 'bold', textAlign: 'center', lineHeight: 1.3, letterSpacing: 1 }}>
+      基于区块链的 AI 生成内容可信标识系统
+    </Text>
+
+    <Box style={{ width: 110, height: 3, background: '#3D7BD9' }} />
+
+    <Text style={{ fontSize: 22, color: '#C9D8F5', textAlign: 'center', lineHeight: 1.4 }}>
+      A Blockchain-based Trustworthy Identification System for AI-Generated Content
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 66, background: 'rgba(0,0,0,0.15)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 32, zIndex: 1 }}>
+    <Text style={{ fontSize: 16, color: '#E8EFF8' }}>汇报人：张泽学</Text>
+    <Text style={{ fontSize: 16, color: '#E8EFF8' }}>队友：张程昊</Text>
+    <Text style={{ fontSize: 16, color: '#E8EFF8' }}>指导教师：杨伟</Text>
+    <Text style={{ fontSize: 16, color: '#E8EFF8' }}>2026 年 10 月</Text>
+  </Box>
+</Slide>

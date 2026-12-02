@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>原型2 查证页 — AI 内容存证平台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #eef0f4; font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #1d2433; padding: 26px 0 30px; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 1240px; margin: 0 auto; }
+  .caption {
+    font-size: 13px; color: #4a5366; margin: 0 0 8px 4px; font-weight: 700;
+  }
+  .caption span { font-weight: 400; color: #8b93a7; margin-left: 8px; }
+
+  .browser {
+    background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 14px 36px rgba(16, 24, 40, .14); margin-bottom: 26px;
+  }
+  .chrome {
+    height: 34px; background: #f2f4f8; border-bottom: 1px solid #e5e8ef;
+    display: flex; align-items: center; padding: 0 13px; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .d1 { background: #ff5f57; } .d2 { background: #febc2e; } .d3 { background: #28c840; }
+  .addr {
+    flex: 1; margin-left: 12px; height: 22px; background: #fff;
+    border: 1px solid #e5e8ef; border-radius: 6px; font-size: 11px; color: #8b93a7;
+    display: flex; align-items: center; padding: 0 9px;
+  }
+
+  .topbar {
+    height: 54px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; border-bottom: 1px solid #eef0f4;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .logo {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: linear-gradient(135deg, #3b6cf6, #2650d8);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-name { font-size: 14px; font-weight: 700; }
+  .nav { display: flex; gap: 5px; }
+  .nav a { font-size: 12.5px; color: #5b6478; text-decoration: none; padding: 6px 13px; border-radius: 6px; }
+  .nav a.on { background: #eef3ff; color: #2b5ae8; font-weight: 700; }
+
+  .main {
+    background: #fbfcfe; padding: 18px 24px 20px;
+    display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px;
+  }
+  .card { background: #fff; border: 1px solid #e8ebf2; border-radius: 10px; padding: 15px 17px; }
+  .card-hd { display: flex; align-items: center; gap: 7px; margin-bottom: 12px; }
+  .card-hd h3 { font-size: 13px; font-weight: 700; }
+  .card-hd .hint { font-size: 11px; color: #98a0b3; margin-left: auto; }
+  .anno {
+    width: 17px; height: 17px; border-radius: 50%; flex: 0 0 17px;
+    background: #2b5ae8; color: #fff; font-size: 10.5px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  .drop {
+    border: 1.5px dashed #c9d3e6; border-radius: 9px; background: #fafbff;
+    padding: 16px 0 14px; text-align: center;
+  }
+  .drop .txt1 { font-size: 12.5px; color: #2b3242; margin-top: 8px; }
+  .drop .txt1 b { color: #2b5ae8; }
+  .drop .txt2 { font-size: 11px; color: #98a0b3; margin-top: 5px; }
+
+  .file {
+    display: flex; align-items: center; gap: 10px; margin-top: 12px;
+    border: 1px solid #e8ebf2; border-radius: 9px; padding: 8px 12px;
+  }
+  .thumb {
+    width: 38px; height: 38px; border-radius: 6px; flex: 0 0 38px;
+    background: linear-gradient(135deg, #8fa8e8, #5a7ddb 45%, #37447a);
+    position: relative; overflow: hidden;
+  }
+  .thumb::after {
+    content: ""; position: absolute; left: -5px; bottom: -9px;
+    width: 34px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.22);
+  }
+  .fname { font-size: 12.5px; font-weight: 600; }
+  .fmeta { font-size: 11px; color: #98a0b3; margin-top: 2px; }
+  .btn-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .btn {
+    background: #2b5ae8; color: #fff; border: none; border-radius: 7px;
+    padding: 9px 20px; font-size: 13px; font-weight: 700; font-family: inherit;
+    box-shadow: 0 4px 10px rgba(43, 90, 232, .22);
+  }
+  .btn.ghost {
+    background: #fff; color: #2b5ae8; border: 1px solid #c3d3f7; box-shadow: none;
+    font-weight: 600;
+  }
+  .btn-note { font-size: 11px; color: #98a0b3; line-height: 1.5; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 20px;
+  }
+  .badge.ok { background: #eaf8f0; color: #12864f; border: 1px solid #cbead8; }
+  .badge.no { background: #f4f5f8; color: #6b7488; border: 1px solid #e2e6ee; }
+
+  .score { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+  .score .num { font-size: 30px; font-weight: 700; letter-spacing: .5px; }
+  .score .num.ok { color: #12864f; }
+  .score .num.no { color: #b0703a; }
+  .score .lbl { font-size: 11.5px; color: #98a0b3; }
+  .verdict-line { font-size: 12.5px; color: #4a5366; margin-top: 6px; line-height: 1.6; }
+
+  .kv { margin-top: 12px; }
+  .kv .row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 7px 0; border-bottom: 1px dashed #eef0f5; gap: 12px;
+  }
+  .kv .row:last-child { border-bottom: none; }
+  .k { font-size: 11.5px; color: #7b839a; white-space: nowrap; }
+  .v { font-size: 12px; text-align: right; word-break: break-all; }
+  .v.mono { font-family: Consolas, monospace; font-size: 11px; }
+
+  .tip {
+    display: flex; gap: 7px; margin-top: 12px; line-height: 1.6;
+    background: #f5f8ff; border: 1px solid #e2eafc; border-radius: 8px;
+    padding: 9px 11px; font-size: 11px; color: #3b5178;
+  }
+  .tip.warn { background: #fdf6ef; border-color: #f3e2ce; color: #8a5a2b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 状态 A：命中 ===== -->
+  <div class="caption">状态 A · 查证命中（内容已被存证）<span>对应 POST /api/evidence/query-by-file，返回 found = true</span></div>
+  <div class="browser">
+    <div class="chrome">
+      <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+      <div class="addr">localhost:5173/evidence/verify</div>
+    </div>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3l7 3v6c0 4.2-2.9 7.9-7 9-4.1-1.1-7-4.8-7-9V6l7-3z"
+                  stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M8.8 12.2l2.2 2.2 4.3-4.6" stroke="#fff" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-name">AI 内容存证平台</div>
+      </div>
+      <nav class="nav">
+        <a href="#">内容存证</a>
+        <a href="#" class="on">内容查证</a>
+        <a href="#">存证记录</a>
+      </nav>
+    </div>
+
+    <div class="main">
+      <div class="card">
+        <div class="card-hd"><span class="anno">①</span><h3>上传待查证内容</h3></div>
+        <div class="drop">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M12 16V5m0 0L8.2 8.8M12 5l3.8 3.8" stroke="#7f9cf0" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4.5 15v3.2A1.8 1.8 0 006.3 20h11.4a1.8 1.8 0 001.8-1.8V15"
+                  stroke="#c3cfe8" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <div class="txt1">拖拽文件，或 <b>点击选择</b></div>
+          <div class="txt2">只需上传内容本身，无需输入哈希</div>
+        </div>
+        <div class="file">
+          <div class="thumb"></div>
+          <div>
+            <div class="fname">img14.jpg</div>
+            <div class="fmeta">3840 × 2400 · 1.53 MB</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn">开始查证</button>
+          <div class="btn-note">重新计算指纹后<br>与全库比对</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span class="anno">②</span><h3>查证结果</h3>
+          <span class="badge ok" style="margin-left:auto;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+              <path d="M4 12.5l5 5L20 6.5" stroke="#12864f" stroke-width="2.8"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            已存证
+          </span>
+        </div>
+        <div class="score">
+          <span class="num ok">1.0000</span>
+          <span class="lbl">与库内记录 #1 的余弦相似度</span>
+        </div>
+        <div class="verdict-line">该内容已于 2026-11-14 11:35:40 完成存证，可凭链上记录主张在先性。</div>
+
+        <div class="kv">
+          <div class="row"><span class="k">原始文件名</span><span class="v">img14.jpg</span></div>
+          <div class="row"><span class="k">区块高度</span><span class="v mono">7</span></div>
+          <div class="row"><span class="k">交易哈希</span><span class="v mono">0x0e3b7c19…3d2f8461</span></div>
+          <div class="row"><span class="k">指纹摘要</span><span class="v mono">9f2c7a4e…78abcdef</span></div>
+        </div>
+        <div class="tip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="flex:0 0 13px;margin-top:1px;">
+            <circle cx="12" cy="12" r="9" stroke="#7f9cf0" stroke-width="1.7"/>
+            <path d="M12 11v5.5M12 7.6v.9" stroke="#7f9cf0" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span>相似度为 1.0000 表示上传内容与原存证图为同一张图；同一张图经过压缩、缩放后仍在 0.99 以上，仍会命中。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 状态 B：未命中 ===== -->
+  <div class="caption">状态 B · 查证未命中（内容尚未存证）<span>对应 found = false，属正常业务结果，不是报错</span></div>
+  <div class="browser">
+    <div class="chrome">
+      <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+      <div class="addr">localhost:5173/evidence/verify</div>
+    </div>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3l7 3v6c0 4.2-2.9 7.9-7 9-4.1-1.1-7-4.8-7-9V6l7-3z"
+                  stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M8.8 12.2l2.2 2.2 4.3-4.6" stroke="#fff" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-name">AI 内容存证平台</div>
+      </div>
+      <nav class="nav">
+        <a href="#">内容存证</a>
+        <a href="#" class="on">内容查证</a>
+        <a href="#">存证记录</a>
+      </nav>
+    </div>
+
+    <div class="main">
+      <div class="card">
+        <div class="card-hd"><span class="anno">③</span><h3>上传待查证内容</h3></div>
+        <div class="drop">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M12 16V5m0 0L8.2 8.8M12 5l3.8 3.8" stroke="#7f9cf0" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4.5 15v3.2A1.8 1.8 0 006.3 20h11.4a1.8 1.8 0 001.8-1.8V15"
+                  stroke="#c3cfe8" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <div class="txt1">拖拽文件，或 <b>点击选择</b></div>
+          <div class="txt2">只需上传内容本身，无需输入哈希</div>
+        </div>
+        <div class="file">
+          <div class="thumb" style="filter: hue-rotate(35deg);"></div>
+          <div>
+            <div class="fname">img20.jpg</div>
+            <div class="fmeta">3840 × 2400 · 1.42 MB</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn">开始查证</button>
+          <div class="btn-note">重新计算指纹后<br>与全库比对</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span class="anno">④</span><h3>查证结果</h3>
+          <span class="badge no" style="margin-left:auto;">未找到记录</span>
+        </div>
+        <div class="score">
+          <span class="num no">0.7960</span>
+          <span class="lbl">全库 5 条记录中的最高相似度</span>
+        </div>
+        <div class="verdict-line">最高相似度低于判定阈值 0.8726，判定为未被存证的新内容。</div>
+
+        <div class="kv">
+          <div class="row"><span class="k">比对记录数</span><span class="v mono">5</span></div>
+          <div class="row"><span class="k">最高相似度</span><span class="v mono">0.796017</span></div>
+          <div class="row"><span class="k">判定阈值</span><span class="v mono">0.8726</span></div>
+          <div class="row"><span class="k">结论</span><span class="v">未存证（found = false）</span></div>
+        </div>
+        <div class="tip warn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="flex:0 0 13px;margin-top:1px;">
+            <circle cx="12" cy="12" r="9" stroke="#c08a52" stroke-width="1.7"/>
+            <path d="M12 7.5v5.2M12 16v.9" stroke="#c08a52" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span>这不是系统故障。该内容尚未登记，可点击「去存证」把它写入区块链，之后任何人都能查到。</span>
+        </div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn ghost">去存证</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

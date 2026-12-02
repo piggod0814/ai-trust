@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="716" height="664" viewBox="0 0 716 664">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8.5" refY="4" orient="auto">
+<path d="M0,0 L9,4 L0,8" fill="none" stroke="#000000" stroke-width="1.1"/></marker></defs>
+<rect width="716" height="664" fill="#ffffff"/>
+<g transform="translate(-22,-32)">
+<rect x="30" y="40" width="310" height="159" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<rect x="30" y="40" width="310" height="42" fill="#eeeeee" stroke="#000000" stroke-width="1.2"/>
+<text x="185.0" y="56" text-anchor="middle" font-size="11" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">&#171;struct 链上&#187;</text>
+<text x="185.0" y="72" text-anchor="middle" font-size="13" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">Evidence</text>
+<text x="40" y="100" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  contentHash: string <tspan font-size="10" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif"> &#171;PK&#187;</tspan></text>
+<text x="40" y="118" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  contentType: string</text>
+<text x="40" y="136" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  aiModel: string</text>
+<text x="40" y="154" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  creator: string</text>
+<text x="40" y="172" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  metadata: string</text>
+<text x="40" y="190" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  timestamp: uint256</text><rect x="420" y="40" width="310" height="329" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<rect x="420" y="40" width="310" height="42" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<text x="575.0" y="56" text-anchor="middle" font-size="11" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">&#171;entity 链下索引&#187;</text>
+<text x="575.0" y="72" text-anchor="middle" font-size="13" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">EvidenceRecord</text>
+<text x="430" y="100" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  id: Long <tspan font-size="10" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif"> &#171;PK&#187;</tspan></text>
+<text x="430" y="118" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  fingerprintKey: String <tspan font-size="10" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif"> &#171;UK&#187;</tspan></text>
+<text x="430" y="136" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  vectorHex: String</text>
+<text x="430" y="154" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  vectorDim: Integer</text>
+<text x="430" y="172" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  algorithm: String</text>
+<text x="430" y="190" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  contentType: String</text>
+<text x="430" y="208" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  aiModel: String</text>
+<text x="430" y="226" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  creator: String</text>
+<text x="430" y="244" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  metadata: String</text>
+<text x="430" y="262" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  txHash: String <tspan font-size="10" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif"> &#171;UK&#187;</tspan></text>
+<text x="430" y="280" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  blockNumber: Long</text>
+<text x="430" y="298" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  chainTime: Long</text>
+<text x="430" y="316" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  createdAt: LocalDateTime</text>
+<text x="430" y="334" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  synced: Integer</text>
+<line x1="420" y1="342" x2="730" y2="342" stroke="#000000" stroke-width="0.9"/>
+<text x="430" y="360" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+ toListItem(): Map</text><rect x="30" y="386" width="310" height="159" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<rect x="30" y="386" width="310" height="42" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<text x="185.0" y="402" text-anchor="middle" font-size="11" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">&#171;VO 凭证&#187;</text>
+<text x="185.0" y="418" text-anchor="middle" font-size="13" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">Certificate</text>
+<text x="40" y="446" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  contentId: String</text>
+<text x="40" y="464" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  fingerprintKey: String</text>
+<text x="40" y="482" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  contractAddress: String</text>
+<text x="40" y="500" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  blockNumber: Long</text>
+<text x="40" y="518" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  txHash: String</text>
+<text x="40" y="536" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  abiVersion: String</text><rect x="420" y="386" width="310" height="177" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<rect x="420" y="386" width="310" height="42" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<text x="575.0" y="402" text-anchor="middle" font-size="11" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">&#171;VO 核验结论&#187;</text>
+<text x="575.0" y="418" text-anchor="middle" font-size="13" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">VerificationResult</text>
+<text x="430" y="446" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  verdict: Verdict</text>
+<text x="430" y="464" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  hitKey: String</text>
+<text x="430" y="482" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  similarity: double</text>
+<text x="430" y="500" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  threshold: double</text>
+<text x="430" y="518" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  algorithm: String</text>
+<text x="430" y="536" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  chainVerified: boolean</text>
+<text x="430" y="554" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">+  scanned: int</text><rect x="470" y="583" width="210" height="105" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<rect x="470" y="583" width="210" height="42" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<text x="575.0" y="599" text-anchor="middle" font-size="11" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">&#171;enumeration&#187;</text>
+<text x="575.0" y="615" text-anchor="middle" font-size="13" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">Verdict</text>
+<text x="480" y="643" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">  SAME</text>
+<text x="480" y="661" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">  UNCERTAIN</text>
+<text x="480" y="679" font-size="12" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">  DIFFERENT</text>
+<line x1="420" y1="124" x2="340" y2="124" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#a)"/><text x="380" y="115" text-anchor="middle" font-size="11" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">&#171;derive&#187;</text><line x1="185" y1="386" x2="185" y2="199" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#a)"/><text x="192" y="292" font-size="11" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">引用链上记录</text><line x1="420" y1="455" x2="340" y2="455" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#a)"/><text x="380" y="447" text-anchor="middle" font-size="11" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">命中后出具</text><line x1="575" y1="563" x2="575" y2="583" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#a)"/><text x="590" y="570" font-size="11" fill="#000000" font-family="Arial, "Microsoft YaHei", sans-serif">&#171;type&#187;</text>
+</g>
+</svg>

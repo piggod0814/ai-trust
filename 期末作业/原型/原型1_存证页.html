@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>原型1 存证页 — AI 内容存证平台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #eef0f4;
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    color: #1d2433;
+    padding: 28px 0 40px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 1240px; margin: 0 auto; }
+
+  /* ---------- 浏览器外壳 ---------- */
+  .browser {
+    background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 18px 48px rgba(16, 24, 40, .16);
+  }
+  .chrome {
+    height: 38px; background: #f2f4f8; border-bottom: 1px solid #e5e8ef;
+    display: flex; align-items: center; padding: 0 14px; gap: 7px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .d1 { background: #ff5f57; } .d2 { background: #febc2e; } .d3 { background: #28c840; }
+  .addr {
+    flex: 1; margin-left: 14px; height: 24px; background: #fff;
+    border: 1px solid #e5e8ef; border-radius: 6px; font-size: 11.5px; color: #8b93a7;
+    display: flex; align-items: center; padding: 0 10px;
+  }
+
+  /* ---------- 应用顶栏 ---------- */
+  .topbar {
+    height: 62px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px; border-bottom: 1px solid #eef0f4;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #3b6cf6, #2650d8);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-name { font-size: 15px; font-weight: 700; letter-spacing: .3px; }
+  .brand-sub { font-size: 10.5px; color: #98a0b3; margin-top: 1px; letter-spacing: .5px; }
+  .nav { display: flex; gap: 6px; }
+  .nav a {
+    font-size: 13px; color: #5b6478; text-decoration: none;
+    padding: 7px 14px; border-radius: 7px;
+  }
+  .nav a.on { background: #eef3ff; color: #2b5ae8; font-weight: 700; }
+
+  /* ---------- 主体 ---------- */
+  .main {
+    background: #fbfcfe; padding: 22px 26px 26px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 430px;
+    grid-template-rows: auto auto; gap: 18px;
+  }
+  .card {
+    background: #fff; border: 1px solid #e8ebf2; border-radius: 12px; padding: 18px 20px;
+  }
+  .card-hd {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  }
+  .card-hd h3 { font-size: 14px; font-weight: 700; }
+  .card-hd .hint { font-size: 11.5px; color: #98a0b3; margin-left: auto; }
+  .anno {
+    width: 18px; height: 18px; border-radius: 50%; flex: 0 0 18px;
+    background: #2b5ae8; color: #fff; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* 上传区 */
+  .drop {
+    border: 1.5px dashed #c9d3e6; border-radius: 10px; background: #fafbff;
+    padding: 22px 0 20px; text-align: center;
+  }
+  .drop .txt1 { font-size: 13.5px; color: #2b3242; margin-top: 10px; }
+  .drop .txt1 b { color: #2b5ae8; }
+  .drop .txt2 { font-size: 11.5px; color: #98a0b3; margin-top: 6px; }
+
+  .file {
+    display: flex; align-items: center; gap: 12px; margin-top: 14px;
+    border: 1px solid #e8ebf2; border-radius: 10px; padding: 10px 14px;
+  }
+  .thumb {
+    width: 44px; height: 44px; border-radius: 7px; flex: 0 0 44px;
+    background: linear-gradient(135deg, #8fa8e8 0%, #5a7ddb 45%, #37447a 100%);
+    position: relative; overflow: hidden;
+  }
+  .thumb::after {
+    content: ""; position: absolute; left: -6px; bottom: -10px;
+    width: 40px; height: 26px; border-radius: 50%;
+    background: rgba(255, 255, 255, .22);
+  }
+  .fname { font-size: 13px; font-weight: 600; }
+  .fmeta { font-size: 11.5px; color: #98a0b3; margin-top: 3px; }
+  .fagain { margin-left: auto; font-size: 12px; color: #2b5ae8; cursor: pointer; }
+
+  .btn-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .btn {
+    background: #2b5ae8; color: #fff; border: none; border-radius: 8px;
+    padding: 10px 22px; font-size: 13.5px; font-weight: 700;
+    font-family: inherit; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(43, 90, 232, .25);
+  }
+  .btn-note { font-size: 11.5px; color: #98a0b3; line-height: 1.55; }
+
+  /* 查重条 */
+  .rule-box { padding-top: 46px; }
+  .track {
+    position: relative; height: 8px; border-radius: 4px;
+    background: linear-gradient(90deg, #dbe6ff 0%, #cfdcff 78%, #ffe2c9 87%, #ffd0ad 100%);
+  }
+  .mark {
+    position: absolute; top: -3px; width: 3px; height: 14px; border-radius: 2px;
+    background: #2b5ae8;
+  }
+  .mark-lab {
+    position: absolute; top: -22px; transform: translateX(-50%);
+    font-size: 11px; font-weight: 700; color: #2b5ae8; white-space: nowrap;
+  }
+  .thr {
+    position: absolute; top: -6px; width: 0; height: 20px;
+    border-left: 1.5px dashed #e8873a;
+  }
+  .thr-lab {
+    position: absolute; top: -44px; transform: translateX(-50%);
+    font-size: 11px; font-weight: 700; color: #d97728; white-space: nowrap;
+  }
+  .scale { display: flex; justify-content: space-between; font-size: 10.5px; color: #a8afc0; margin-top: 6px; }
+  .verdict {
+    display: flex; align-items: center; gap: 8px; margin-top: 14px;
+    background: #f0f8f3; border: 1px solid #d5ecdf; border-radius: 8px;
+    padding: 9px 12px; font-size: 12.5px; color: #1a7f4b;
+  }
+
+  /* 结果卡 */
+  .result { display: flex; flex-direction: column; }
+  .badge-ok {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #eaf8f0; color: #12864f; border: 1px solid #cbead8;
+    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 20px;
+  }
+  .kv { margin-top: 16px; }
+  .kv .row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 9px 0; border-bottom: 1px dashed #eef0f5; gap: 14px;
+  }
+  .kv .row:last-child { border-bottom: none; }
+  .k { font-size: 12px; color: #7b839a; white-space: nowrap; }
+  .v { font-size: 12.5px; color: #1d2433; text-align: right; word-break: break-all; }
+  .v.mono {
+    font-family: Consolas, "Courier New", monospace; font-size: 11.5px; color: #2b3242;
+    line-height: 1.5;
+  }
+  .copy {
+    font-family: Consolas, monospace; font-size: 10.5px; color: #2b5ae8;
+    border: 1px solid #dbe4fb; background: #f6f9ff; border-radius: 4px;
+    padding: 1px 5px; margin-left: 6px; cursor: pointer;
+  }
+  .tx-line { text-align: left; }
+  .tip {
+    display: flex; gap: 8px; margin-top: 16px; line-height: 1.7;
+    background: #f5f8ff; border: 1px solid #e2eafc; border-radius: 8px;
+    padding: 10px 12px; font-size: 11.5px; color: #3b5178;
+  }
+  .foot-note {
+    margin-top: auto; padding-top: 14px; font-size: 11px; color: #98a0b3;
+    border-top: 1px solid #eef0f5; line-height: 1.7;
+  }
+
+  /* 图例 */
+  .legend { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; }
+  .lg { display: flex; gap: 9px; font-size: 12px; color: #4a5366; line-height: 1.65; }
+  .lg .anno { margin-top: 1px; }
+  .lg b { color: #1d2433; }
+  .cap {
+    margin-top: 16px; font-size: 11.5px; color: #8b93a7; line-height: 1.8;
+    border-left: 3px solid #c9d6f5; padding-left: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="browser">
+    <div class="chrome">
+      <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+      <div class="addr">localhost:5173/evidence/create</div>
+    </div>
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3l7 3v6c0 4.2-2.9 7.9-7 9-4.1-1.1-7-4.8-7-9V6l7-3z"
+                  stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M8.8 12.2l2.2 2.2 4.3-4.6" stroke="#fff" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">AI 内容存证平台</div>
+          <div class="brand-sub">FISCO BCOS · 语义指纹</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#" class="on">内容存证</a>
+        <a href="#">内容查证</a>
+        <a href="#">存证记录</a>
+      </nav>
+    </div>
+
+    <div class="main">
+
+      <!-- 上传 -->
+      <div class="card" style="grid-column:1; grid-row:1;">
+        <div class="card-hd">
+          <span class="anno">①</span>
+          <h3>上传待存证内容</h3>
+          <span class="hint">单文件 ≤ 10 MB</span>
+        </div>
+
+        <div class="drop">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+            <path d="M12 16V5m0 0L8.2 8.8M12 5l3.8 3.8" stroke="#7f9cf0" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4.5 15v3.2A1.8 1.8 0 006.3 20h11.4a1.8 1.8 0 001.8-1.8V15"
+                  stroke="#c3cfe8" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <div class="txt1">拖拽文件到此处，或 <b>点击选择文件</b></div>
+          <div class="txt2">支持 JPG / PNG / WEBP，推荐原图以获得更稳定的语义指纹</div>
+        </div>
+
+        <div class="file">
+          <div class="thumb"></div>
+          <div>
+            <div class="fname">img14.jpg</div>
+            <div class="fmeta">3840 × 2400 · 1.53 MB · 已就绪</div>
+          </div>
+          <span class="fagain">重新选择</span>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn">开始存证</button>
+          <div class="btn-note">提交后计算内容指纹并写入区块链<br>耗时约 15–30 秒，请勿关闭页面</div>
+        </div>
+      </div>
+
+      <!-- 结果 -->
+      <div class="card result" style="grid-column:2; grid-row:1 / span 2;">
+        <div class="card-hd">
+          <span class="anno">④</span>
+          <h3>存证凭证</h3>
+          <span class="badge-ok" style="margin-left:auto;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M4 12.5l5 5L20 6.5" stroke="#12864f" stroke-width="2.6"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            已上链
+          </span>
+        </div>
+
+        <div class="kv">
+          <div class="row">
+            <span class="k">指纹算法</span>
+            <span class="v">CLIP ViT-B/32 · 512 维</span>
+          </div>
+          <div class="row">
+            <span class="k">指纹摘要</span>
+            <span class="v mono tx-line">9f2c7a4e1b8d3056c7f1a2b3d4e5f607<br>18293a4b5c6d7e8f9012345678abcdef</span>
+          </div>
+          <div class="row">
+            <span class="k">交易哈希</span>
+            <span class="v mono tx-line">0x0e3b7c19a4f2d856e1c09b73f4a25d68<br>c710e9b3a8d4f6215c0e7b9a3d2f8461<span class="copy">复制</span></span>
+          </div>
+          <div class="row">
+            <span class="k">区块高度</span>
+            <span class="v mono">7</span>
+          </div>
+          <div class="row">
+            <span class="k">上链时间</span>
+            <span class="v mono">2026-11-14 11:35:40</span>
+          </div>
+          <div class="row">
+            <span class="k">合约地址</span>
+            <span class="v mono tx-line">0x4721d1a77e0e76851d460073e6<br>4ea06d9c104194</span>
+          </div>
+          <div class="row">
+            <span class="k">存储状态</span>
+            <span class="v">已写入本地库 · 可检索</span>
+          </div>
+        </div>
+
+        <div class="tip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex:0 0 14px;margin-top:2px;">
+            <circle cx="12" cy="12" r="9" stroke="#7f9cf0" stroke-width="1.7"/>
+            <path d="M12 11v5.5M12 7.6v.9" stroke="#7f9cf0" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span>此凭证可转发给对方。对方在「内容查证」页上传同一张图，即可核验是否已被存证，
+            以及是否与已有记录构成重复。</span>
+        </div>
+
+        <div class="foot-note">上链时间为链上区块时间戳，非本机时间；<br>原始 512 维向量仅存本地库，链上只存其 SHA-256 摘要。</div>
+      </div>
+
+      <!-- 查重 -->
+      <div class="card" style="grid-column:1; grid-row:2;">
+        <div class="card-hd">
+          <span class="anno">②</span>
+          <h3>查重判定</h3>
+          <span class="hint">对比库内 5 条记录</span>
+        </div>
+
+        <div class="rule-box">
+          <div class="track">
+            <div class="mark" style="left: 79.6%;"></div>
+            <div class="mark-lab" style="left: 79.6%;">本次 0.7960</div>
+            <div class="thr" style="left: 87.26%;"></div>
+            <div class="thr-lab" style="left: 87.26%;">阈值 0.8726</div>
+          </div>
+          <div class="scale"><span>0</span><span>0.5</span><span>1.0</span></div>
+        </div>
+
+        <div class="verdict">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M4 12.5l5 5L20 6.5" stroke="#1a7f4b" stroke-width="2.6"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          最高相似度低于阈值，判定为新内容，允许存证
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== 图例：给老师看的对应关系 ===== -->
+  <div class="legend">
+    <div class="lg"><span class="anno">①</span>
+      <div><b>上传区</b>：前端取 File 对象，以 multipart/form-data 提交
+        <code>POST /api/evidence/upload</code></div></div>
+    <div class="lg"><span class="anno">②</span>
+      <div><b>查重判定</b>：服务端把图送指纹服务得 512 维向量，与库内逐条算余弦；
+        相似度 ≥ 0.8726 判为重复，返回 <code>alreadyExists=true</code></div></div>
+    <div class="lg"><span class="anno">③</span>
+      <div><b>指纹摘要</b>：<code>SHA-256(向量字节)</code> 取 64 字符，作为链上唯一键；
+        向量本身不出本机，避免内容特征外泄</div></div>
+    <div class="lg"><span class="anno">④</span>
+      <div><b>交易哈希 / 区块高度 / 时间</b>：均由合约写入的 receipt 返回；
+        FISCO 的 <code>block.timestamp</code> 为<b>毫秒</b>，前端直接转 Date</div></div>
+  </div>
+
+  <div class="cap">
+    原型说明：本页对应本人负责的「内容存证」模块（存证 + 查重 + 上链），页面字段与
+    《接口契约_前端对接.md》的返回结构一一对应。图中相似度 0.7960、阈值 0.8726、
+    512 维指纹均取自真实链路实测；交易哈希与摘要为示例值。
+  </div>
+
+</div>
+</body>
+</html>

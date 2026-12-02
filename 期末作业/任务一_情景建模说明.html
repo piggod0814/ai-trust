@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>期末作业（任务一）情景建模 — 张泽学</title>
+<style>
+  @page { size: A4; margin: 17mm 15mm 15mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: #1d2433;
+    font-family: "Microsoft YaHei", "SimSun", serif;
+    font-size: 10.5pt; line-height: 1.55;
+  }
+  h1 { font-size: 19pt; text-align: center; margin: 0 0 4px; letter-spacing: 1px; }
+  .sub { text-align: center; font-size: 10pt; color: #6b7488; margin-bottom: 4px; }
+  .meta {
+    text-align: center; font-size: 9.5pt; color: #8b93a7;
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1.5px solid #2b5ae8;
+  }
+  h2 {
+    font-size: 12.5pt; margin: 15px 0 7px; padding-left: 9px;
+    border-left: 4px solid #2b5ae8; line-height: 1.4; page-break-after: avoid;
+  }
+  h2.brk { page-break-before: always; margin-top: 0; }
+  h3 { font-size: 10.5pt; margin: 10px 0 4px; color: #2b3242; page-break-after: avoid; }
+  p { margin: 6px 0; text-align: justify; }
+  ul, ol { margin: 5px 0 5px 0; padding-left: 20px; }
+  li { margin: 1px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.3pt; margin: 8px 0;
+          page-break-inside: avoid; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 0.7px solid #ccd3e0; padding: 3.5px 7px; text-align: left; vertical-align: top; }
+  th { background: #f2f5fb; font-weight: 700; color: #33405c; }
+  td.c { text-align: center; }
+  code { font-family: Consolas, monospace; font-size: 9pt; color: #b0341a; }
+  figure { margin: 10px 0 8px; page-break-inside: avoid; text-align: center; }
+  figure img { display: block; margin: 0 auto; border: 0.7px solid #d8dde8; border-radius: 3px; }
+  figcaption { font-size: 9pt; color: #5b6478; text-align: center; margin-top: 6px; }
+  .f1 img { width: 46%; }
+  .f2 img { width: 76%; }
+  .f3 img { width: 100%; }
+  .f4 img { width: 62%; }
+  .note {
+    background: #f5f8ff; border-left: 3px solid #7f9cf0; padding: 8px 11px;
+    font-size: 9.5pt; margin: 9px 0; color: #2f3f5e;
+    page-break-inside: avoid;
+  }
+  .kv td:first-child { width: 24%; background: #fafbfe; font-weight: 700; color: #33405c; }
+  .sm { font-size: 9.3pt; color: #5b6478; }
+</style>
+</head>
+<body>
+
+<h1>期末作业（任务一）：基于情景的用例建模</h1>
+<div class="sub">基于区块链的 AI 生成内容可信标识系统 · 存证与核验子系统</div>
+<div class="meta">项目：AI 内容存证平台　|　姓名：张泽学　|　学号：202426703027　|　日期：2026 年 11 月 14 日</div>
+
+<h2>一、建模范围与情景定义</h2>
+
+<h3>1.1 本人负责的模块</h3>
+<p>本人在本项目组中负责<b>业务后端（Spring Boot）</b>与<b>联盟链存证层（FISCO BCOS 合约）</b>两层，
+对应需求编号 <code>FR-B01…FR-B08</code> 与 <code>FR-C01…FR-C04</code>。
+本次建模只覆盖这两层的用例、流程与状态，不涉及组内成员负责的表现层（前端）与能力层（指纹服务内部实现）。</p>
+<p>这两层在架构上有一条贯穿性判断：<b>链上是权威账本，链下库只是可重建的派生副本</b>。
+链上记录没有单一参与方能够修改，链下库却可能被运维、被攻击或被程序缺陷改坏。
+因此“上链可以慢、可以重试”“链下数据必须能自愈”这些结论，都源自这一条判断，也是下面四张图要表达的重点。</p>
+
+<h3>1.2 情景 S-1：平台批量登记一条 AI 生成内容</h3>
+<p>四条模型图统一围绕同一个情景展开，避免“图各画一套、彼此对不上”的常见问题。
+选择这一情景，是因为它同时触发了<b>格式校验、幂等查重、上链确认</b>三个判定点，覆盖面最广。</p>
+<table class="kv">
+  <tr><td>情景编号</td><td>S-1</td></tr>
+  <tr><td>情景名称</td><td>平台批量登记一条 AI 生成内容</td></tr>
+  <tr><td>主要参与者</td><td>S2 内容传播平台（审核 / 发布方）</td></tr>
+  <tr><td>次要参与者</td><td>S1 内容生产者、S6 区块链存证网络、S7 指纹模型提供方</td></tr>
+  <tr><td>触发事件</td><td>平台在发布一条 AIGC 内容前，对该内容执行一次登记</td></tr>
+  <tr><td>前置条件</td><td>平台已通过身份认证；待登记内容已生成；指纹服务已就绪（模型已加载）</td></tr>
+  <tr><td>后置条件</td><td>成功时该内容获得自包含凭证（内容编号 + 指纹摘要 + 链上位置）；重复登记不产生第二条记录</td></tr>
+</table>
+<p><b>基本流：</b></p>
+<ol>
+  <li>平台选择文件、填写元数据（内容类型、AI 模型标识、创作者承诺），提交登记请求；</li>
+  <li>后端校验文件格式与大小，不合格则直接返回 400，不进入后续环节；</li>
+  <li>后端调用指纹服务，取得 512 维语义向量，计算 <code>fingerprint_key = SHA-256(向量字节)</code>；</li>
+  <li>后端以 <code>eth_call</code> 调用合约 <code>exists(key)</code> 查重，该调用不消耗 gas；</li>
+  <li>若链上不存在，调用合约 <code>store(...)</code> 写入摘要与元数据，取得交易回执；</li>
+  <li>回执 <code>status = 0x0</code> 时，写入链下索引并置状态为 confirmed；</li>
+  <li>后端向平台返回凭证：内容编号、指纹摘要、交易哈希、区块高度、上链时间。</li>
+</ol>
+<p><b>异常流：</b></p>
+<table>
+  <tr><th style="width:10%;">编号</th><th style="width:26%;">触发条件</th><th>处理方式</th></tr>
+  <tr><td>A1</td><td>文件格式或大小不合规</td><td>返回 400 与具体原因，不产生任何链上写入与库记录</td></tr>
+  <tr><td>A2</td><td>链上已存在同一指纹</td><td>返回首次凭证并置 <code>alreadyExists = true</code>，<b>不重复上链</b>（FR-B02 幂等）</td></tr>
+  <tr><td>A3</td><td>回执 <code>status ≠ 0x0</code> 或超时</td><td>记录置为 failed，返回可重试提示；重试复用同一内容编号，不新建记录</td></tr>
+  <tr><td>A4</td><td>指纹服务超时（实测单次 13～26 s）</td><td>返回 503 并提示稍后重试；此时尚未上链，不产生脏数据</td></tr>
+</table>
+
+<h3>1.3 建模工具说明</h3>
+<p><b>本作业的四张模型图使用 draw.io 绘制并导出 PNG。</b>最初选用的工具是 StarUML，但 StarUML 为商业软件，
+试用期结束后无法继续使用；且据其官方帮助文档，在评估模式下导出的图片会带有水印，带水印的图不能作为作业提交。
+因此最终放弃 StarUML，改用免费的 draw.io 完成全部建模与导出。</p>
+
+<h2>二、用例图</h2>
+<figure class="f1">
+  <img src="UML图/图1_用例图.png" alt="用例图">
+  <figcaption>图 1　存证与核验子系统用例图（参与者 S1–S8，用例 UC1–UC8）</figcaption>
+</figure>
+<p>用例图划分出四类参与者与八个用例，其中 <code>UC1</code> 通过 <code>&laquo;include&raquo;</code> 复用
+<code>UC7</code>（计算指纹）与 <code>UC8</code>（合约写入），这两个被包含用例正是本人负责的两层边界。</p>
+<table>
+  <tr><th style="width:22%;">用例</th><th style="width:21%;">主参与者</th><th style="width:15%;">对应需求</th><th>说明</th></tr>
+  <tr><td>UC1 登记内容存证</td><td>S1 内容生产者、S2 平台</td><td>FR-B01</td><td>生成内容编号、返回凭证与状态</td></tr>
+  <tr><td>UC2 幂等查重</td><td>（被 UC1 包含）</td><td>FR-B02</td><td>同一指纹重复提交返回首次结果</td></tr>
+  <tr><td>UC3 按指纹查证</td><td>S3 监管方、S8 第三方</td><td>FR-B03</td><td>按指纹或编号取回链上记录与位置</td></tr>
+  <tr><td>UC4 相似内容检索</td><td>S3 监管方、S8 第三方</td><td>FR-B04</td><td>输出三态结论 + 相似度 + 阈值</td></tr>
+  <tr><td>UC5 列表与筛选</td><td>S4 运维管理员</td><td>FR-B08</td><td>分页查看、按时间与状态过滤</td></tr>
+  <tr><td>UC6 存证对账</td><td>S4 运维管理员</td><td>FR-B06</td><td>链上事件日志与库内清单做差集</td></tr>
+  <tr><td>UC7 计算内容指纹</td><td>S7 指纹模型提供方</td><td>CON-3</td><td>512 维向量 → SHA-256 摘要</td></tr>
+  <tr><td>UC8 合约写入存证</td><td>S6 区块链存证网络</td><td>FR-C01 / C04</td><td><code>store()</code> 写入，仅授权账户可调用</td></tr>
+</table>
+<div class="note">需要注意的是 <b>S3 与 S8 同时连接 UC3、UC4</b>：监管方既要系统给结论，又要能绕过系统直接读链。
+这不是重复建模，而是刻意保留的两个互不信任的入口——它约束了系统不能“既当运动员又当裁判”，
+所有结论必须可由链上数据独立复算（NFR-B05）。</div>
+
+<h2 class="brk">三、活动图：情景 S-1 的执行流程</h2>
+<figure class="f2">
+  <img src="UML图/图2_活动图_情景S-1.png" alt="活动图">
+  <figcaption>图 2　情景 S-1 活动图（含格式校验、幂等查重、回执校验三个判定）</figcaption>
+</figure>
+<p>活动图把 1.2 节的基本流与异常流合并成一条可执行路径。四个判定点的分支去向如下，
+其中任何一条走错，都会导致“重复上链”或“链上有记录而库里查不到”这类严重问题。</p>
+<table>
+  <tr><th style="width:22%;">判定点</th><th style="width:16%;">条件成立（是）</th><th style="width:16%;">条件不成立（否）</th><th>为什么这样设计</th></tr>
+  <tr><td>格式合法？</td><td>进入指纹计算</td><td>返回 400，流程终止</td><td>非法文件不消耗昂贵的指纹服务调用（单次 13～26 s）</td></tr>
+  <tr><td>链上已存在？</td><td>返回首次凭证，<b>不再上链</b></td><td>调用 <code>store()</code> 写入</td><td>幂等（FR-B02）；查重用 <code>eth_call</code>，不消耗 gas</td></tr>
+  <tr><td>回执 status = 0？</td><td>写库并置 confirmed</td><td>置 failed，可重试</td><td>只有链上确认成功才允许建立索引，避免库领先于链</td></tr>
+</table>
+<div class="note">图中 <b>“链上已存在”这一分支提前终止</b>，是本模块最容易被误解的一处：
+重复登记在业务上不是错误，而是正常结果，所以返回的是 <b>HTTP 200 + 首次凭证</b>，不是 4xx。
+界面上对应“该内容已存证于区块 #xxx”，而不是报错提示。</div>
+
+<h2 class="brk">四、顺序图：对象间的交互时序</h2>
+<figure class="f3">
+  <img src="UML图/图3_顺序图_情景S-1.png" alt="顺序图">
+  <figcaption>图 3　情景 S-1 顺序图（七个对象，含两条 <code>alt</code> 分支）</figcaption>
+</figure>
+<p>顺序图展开的是活动图第 3–7 步的具体协作关系，重点说明<b>谁负责什么、谁的失败不该拖垮谁</b>。</p>
+<table>
+  <tr><th style="width:26%;">对象</th><th>职责与边界</th></tr>
+  <tr><td><code>:Web 前端</code></td><td>只负责提交与展示，不感知交易语义（gas、回执、块高）</td></tr>
+  <tr><td><code>:EvidenceController</code></td><td>参数校验、把异常翻译为统一响应结构 <code>{code, message, data}</code></td></tr>
+  <tr><td><code>:EvidenceService</code></td><td>编排者：算摘要 → 查重 → 上链 → 写库 → 回查时间戳，顺序不可颠倒</td></tr>
+  <tr><td><code>:FingerprintClient</code></td><td>屏蔽外部指纹服务的协议细节，超时与重试在此收敛</td></tr>
+  <tr><td><code>:指纹服务</code></td><td>外部能力层，返回 512 维 <code>vector_hex</code> 与 <code>model_version</code></td></tr>
+  <tr><td><code>:AIContentEvidence 合约</code></td><td>权威账本，<code>exists</code> / <code>store</code> 两个入口</td></tr>
+  <tr><td><code>:MySQL 索引库</code></td><td>派生副本，只存可重建的业务字段与检索索引</td></tr>
+</table>
+<div class="note"><b>写入顺序不可交换：</b>必须先上链、校验回执、再写库。
+若先写库后上链，一旦上链失败，库里就会留下一条链上不存在的记录——这正是“伪造存证”的来源，
+而且由于链下库没有不可篡改性，这种记录事后无法自动证明是软件缺陷还是人为篡改。</div>
+
+<h2 class="brk">五、状态图：存证记录的一致性状态</h2>
+<figure class="f4">
+  <img src="UML图/图4_状态图_存证记录.png" alt="状态图">
+  <figcaption>图 4　存证记录状态机（pending / confirmed / failed 三态）</figcaption>
+</figure>
+<table>
+  <tr><th style="width:16%;">迁移</th><th style="width:26%;">触发事件与守卫条件</th><th>说明</th></tr>
+  <tr><td>初始 → pending</td><td>登记受理，生成内容编号并返回凭证</td><td>接口不等待链确认，写入延迟 ≤ 300 ms（NFR-B01）</td></tr>
+  <tr><td>pending → confirmed</td><td>收到回执，且 <code>status = 0x0</code> 并达到确认块高</td><td>记录 <code>txHash</code> 与 <code>blockNumber</code>（NFR-B03）</td></tr>
+  <tr><td>pending → failed</td><td>回执异常（<code>status ≠ 0</code>）或超时</td><td>不产生新记录，保留重试入口</td></tr>
+  <tr><td>failed → pending</td><td>人工或定时重试</td><td><b>复用同一内容编号</b>，不新建记录（FR-B05）</td></tr>
+  <tr><td>confirmed → 终态</td><td>—</td><td>不可逆：链上记录无法撤销，只能追加新记录说明</td></tr>
+</table>
+<div class="note">三态里唯一“可回退”的是 failed → pending，这条边是刻意画的：
+它把“重试”表达为<b>状态迁移而非新建记录</b>，从而保证同一条内容在库里永远只有一条记录，
+与链上“同一指纹只存一次”的幂等语义对齐。若没有这条守卫，重试会制造重复记录，对账时必然出现差集。</div>
+
+<h2>六、模型与需求的对应关系</h2>
+<p>四张图不是四份独立作业，而是同一份需求的四种视角，且共用同一情景 S-1 与同一套参与者编号（S1–S8），与其他成员文档合并时编号不冲突。下表说明每张图承担哪个论证责任：</p>
+<table>
+  <tr><th style="width:18%;">图</th><th style="width:34%;">回答的问题</th><th>主要覆盖需求</th></tr>
+  <tr><td>用例图</td><td>系统对谁能做什么？边界在哪里？</td><td>FR-B01～B06、FR-C01、FR-C04</td></tr>
+  <tr><td>活动图</td><td>一次登记按什么顺序走？在哪几个点分叉？</td><td>FR-B01、FR-B02、FR-B05</td></tr>
+  <tr><td>顺序图</td><td>各对象如何协作？失败在哪一层被吃掉？</td><td>FR-B01、FR-B02、FR-C01、FR-C03</td></tr>
+  <tr><td>状态图</td><td>记录在生命周期里如何流转？重试为何不产生新记录？</td><td>FR-B05、NFR-B03</td></tr>
+</table>
+<h2>七、小结</h2>
+<p>本次建模得到三条可检验的结论，它们不是画图时的顺手描述，而是能落到代码与测试上的约束：</p>
+<ol>
+  <li><b>链是权威源，库是副本。</b>由此推出“先链后库”的写入顺序与“对账可重建”的自愈机制；</li>
+  <li><b>重复登记是正常业务结果，不是错误。</b>由此推出幂等语义、HTTP 200 返回首次凭证、界面不报错；</li>
+  <li><b>重试是状态迁移，不是新建记录。</b>由此推出 failed → pending 的守卫条件，以及对账不产生差集。</li>
+</ol>
+<p>三条结论均有可执行证据支撑：</p>
+<table>
+  <tr><th style="width:26%;">结论</th><th style="width:30%;">验证方式</th><th>实测结果</th></tr>
+  <tr><td>链是权威源，库是副本</td><td>存证成功后直查 MySQL，比对链上回执</td><td>返回 <code>indexed = true</code>，<code>vector_hex</code> 长度 4096（512 维 float32）</td></tr>
+  <tr><td>重复登记是正常结果</td><td>对同一内容二次提交</td><td>返回 <code>alreadyExists = true</code>，链上 count 不变，不新增记录</td></tr>
+  <tr><td>重试是状态迁移</td><td>向库内插入一条链上不存在的伪造记录后执行对账</td><td>对账 <code>removed = 1</code>，伪造记录被清除；链查不到时只计 <code>skipped</code> 不删</td></tr>
+</table>
+<p class="sm">任务二的三个界面原型，即按本套模型落到具体屏幕上的结果：活动图的判定点对应存证页的查重刻度条，
+状态图的三态对应记录列表页的「已上链 / 仅本地」标识。</p>
+
+</body>
+</html>

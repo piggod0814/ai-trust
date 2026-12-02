@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam dpi 170
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 15
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.2
+skinparam objectBorderColor #333333
+skinparam objectBorderThickness 1.2
+skinparam objectBackgroundColor #F7F7F7
+skinparam objectFontSize 15
+skinparam nodesep 50
+skinparam ranksep 55
+
+object ":EvidenceController" as CTL
+object ":EvidenceService" as SVC
+object ":FingerprintClient" as FP
+object ":ChainGateway" as GW
+object ":EvidenceMapper" as MP
+
+CTL --> SVC : 1  register(file)
+SVC --> FP : 1.1  fingerprint(bytes)
+SVC --> GW : 1.2  exists(key)\n1.3  submit(evidence)\n1.4  awaitReceipt(txHash)
+SVC --> MP : 1.5  insertIndex(record)
+SVC ..> CTL : 1.6  certificate
+
+@enduml

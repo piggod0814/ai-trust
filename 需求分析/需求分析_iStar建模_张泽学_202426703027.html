@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>需求分析：i* 战略依赖视图建模（业务后端与联盟链存证）</title>
+<style>
+  :root{
+    --ink:#1f2328; --muted:#5f5e5a; --line:#d3d1c7; --bg:#ffffff;
+    --blue-f:#e6f1fb; --blue-s:#185fa5; --teal-f:#e1f5ee; --teal-s:#0f6e56;
+    --amber-f:#faeeda; --amber-s:#854f0b; --purple-f:#eeedfe; --purple-s:#534ab7;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0 auto; padding:40px 44px 64px; max-width:900px; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    font-size:14.5px; line-height:1.75;
+  }
+  h1{font-size:21px;font-weight:600;margin:0 0 6px;letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:6px}
+  .meta{color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:26px}
+  h2{font-size:16.5px;font-weight:600;margin:34px 0 12px;padding-left:10px;border-left:3px solid var(--blue-s)}
+  h3{font-size:14.5px;font-weight:600;margin:22px 0 8px;color:#2c2c2a}
+  p{margin:9px 0}
+  table{border-collapse:collapse;width:100%;margin:12px 0 16px;font-size:12.8px}
+  th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+  th{background:#f1efe8;font-weight:600;white-space:nowrap}
+  td.c{text-align:center;white-space:nowrap}
+  code{background:#f1efe8;padding:1px 5px;border-radius:3px;font-size:12.5px;
+       font-family:Consolas,"Courier New",monospace}
+  .fig{margin:16px 0 6px;border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff}
+  .fig svg{display:block;width:100%;height:auto}
+  .cap{font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 0}
+  .legend{display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;color:#2c2c2a;
+          margin:10px 0 0;padding:10px 12px;background:#faf9f6;border:1px solid var(--line);border-radius:6px}
+  .legend span{display:flex;align-items:center;gap:7px}
+  .note{background:#faf9f6;border-left:3px solid #b4b2a9;padding:10px 14px;margin:14px 0;font-size:13.3px;color:#2c2c2a}
+  .warn{background:#fcebeb;border-left:3px solid #a32d2d;padding:10px 14px;margin:14px 0;font-size:13.3px}
+  ul,ol{margin:8px 0 8px 22px;padding:0}
+  li{margin:5px 0}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:10px;border:1px solid}
+  .t-role{background:#e6f1fb;border-color:#85b7eb;color:#0c447c}
+  .t-agent{background:#f1efe8;border-color:#b4b2a9;color:#2c2c2a}
+  .t-mine{background:#e1f5ee;border-color:#5dcaa5;color:#04342c}
+  @media print{
+    body{padding:0;font-size:12.5px;max:none}
+    h2{page-break-after:avoid}
+    .fig,table{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<h1>基于 i* 战略依赖视图的 AIGC 内容标识核验与溯源系统需求分析</h1>
+<div class="sub">课程：软件需求工程 · 第 4 章 需求分析 ｜ 负责模块：业务后端（Spring Boot）、联盟链存证层（FISCO BCOS 合约）</div>
+<div class="meta">姓名：张泽学　学号：202426703027</div>
+
+<h2>一、项目界定与建模范围</h2>
+<p>本项目面向《人工智能生成合成内容标识办法》与强制性国家标准 GB 45438-2025 的落地需求，构建一套
+<b>AIGC 内容标识核验与溯源系统</b>：对上传内容提取感知/语义指纹，核验其标识合规性与登记状态，
+并将登记摘要锚定到联盟链，实现"元数据被剥离后仍可经指纹找回凭证"。</p>
+
+<table>
+  <tr><th style="width:120px">层</th><th>组成</th><th style="width:130px">本次建模</th></tr>
+  <tr><td>表现层</td><td>Web 前端交互界面（核验、登记、记录查询、报告导出）</td><td class="c">组员</td></tr>
+  <tr><td>能力层</td><td>指纹服务（CLIP 语义指纹 512 维 / SimHash 文本指纹 / 相似度比对）</td><td class="c">组员</td></tr>
+  <tr><td>业务层</td><td>Spring Boot 业务后端：登记、检索、一致性状态机、对账、链下索引</td><td class="c"><span class="tag t-mine">本人负责</span></td></tr>
+  <tr><td>存证层</td><td>FISCO BCOS 联盟链存证合约、链节点、事件日志</td><td class="c"><span class="tag t-mine">本人负责</span></td></tr>
+</table>
+
+<div class="note"><b>与组员文档的关系</b>：组员文档覆盖表现层与能力层，本文覆盖业务层与存证层。
+两文共用同一套行动者编号（S1–S8）、同一套符号约定与同一份接口契约（见第八节），
+合并时依赖编号与需求编号均不冲突。</div>
+
+<h3>1.1 一条贯穿全文的架构判断</h3>
+<p>业务层虽然持有数据库，但它在语义上<b>不是权威源，而是链上账本的可重建副本</b>。链上记录没有任何单一
+参与方可以修改，链下库却可以被运维、被攻击者、甚至被程序缺陷改坏。因此本文在设计上把两处数据的地位
+明确切开：</p>
+<table>
+  <tr><th style="width:120px">位置</th><th style="width:110px">地位</th><th>承载什么</th><th style="width:190px">损坏后的后果</th></tr>
+  <tr><td>链上合约</td><td class="c"><b>权威账本</b></td><td>指纹摘要、内容类型、模型标识、创作者承诺、时间戳</td>
+      <td>不可恢复 —— 因此写入前必须校验，写入后不可撤销</td></tr>
+  <tr><td>链下库 / 索引</td><td class="c"><b>派生副本</b></td><td>业务字段、检索索引、<code>chain_status</code>、审计留痕</td>
+      <td>可由事件日志全量重建 —— 因此允许异步、允许最终一致</td></tr>
+</table>
+<p>这条判断不是设计偏好，而是下文多条需求的源头：它决定了"上链可以慢、可以重试"，也决定了
+"链下数据出了问题必须能自愈"。</p>
+
+<h3>1.2 需求获取方法</h3>
+<ul>
+  <li><b>文档分析</b>：GB 45438-2025、《标识办法》、FISCO BCOS 合约开发规范 —— 识别硬性约束与上链字段边界；</li>
+  <li><b>任务推演</b>：对"平台发布前核验""监管事后取证""第三方离线验凭证"三条真实场景推演责任归属；</li>
+  <li><b>组内接口评审</b>：与前端、指纹服务负责人逐条确认输入输出字段，固化契约（本文第八节即评审产物）；</li>
+  <li><b>原型反证</b>：以已跑通的 <code>store / query / exists / count</code> 四个接口为"可执行的需求载体"，
+      反向检验依赖是否成立、是否有隐性约束被漏掉。</li>
+</ul>
+
+<h2>二、i* 建模要素与符号约定</h2>
+<p>i* 战略依赖（Strategic Dependency, SD）视图把系统视为一组<b>有意向的行动者（Actor）</b>，
+用<b>依赖关系（Dependency）</b>刻画它们之间的委托：一个行动者（Depender）为实现自身目标，
+依赖另一个行动者（Dependee）提供某个<b>依赖物（Dependum）</b>。依赖物分四类：</p>
+
+<table>
+  <tr><th style="width:100px">类型</th><th style="width:110px">图示</th><th>语义</th><th style="width:210px">在本文中的典型例子</th></tr>
+  <tr><td>目标 Goal</td><td class="c">椭圆</td><td>依赖方期望某状态达成，但<b>不规定达成方式</b>，实现自由度高</td><td>登记行为获得可出示的凭证</td></tr>
+  <tr><td>任务 Task</td><td class="c">圆角矩形</td><td>依赖方要求被依赖方<b>执行特定动作</b>，过程被固化</td><td>把摘要写入合约、执行一次核验</td></tr>
+  <tr><td>资源 Resource</td><td class="c">矩形</td><td>依赖方需要获得一个<b>实体或数据</b>，关注"交付物"而非"怎么做"</td><td>指纹向量、交易回执、事件日志</td></tr>
+  <tr><td>软目标 Softgoal</td><td class="c">云形</td><td>依赖方希望满足某<b>质量属性</b>，<b>无明确判定标准</b>，需协商权衡</td><td>结论可审计、写入不阻塞、合约可迁移</td></tr>
+</table>
+
+<div class="note"><b>符号约定</b>：与组员文档保持一致 —— 箭头由依赖方指向被依赖方，依赖物绘制于连线之上；
+节点编号在图中以颜色区分类型（蓝＝目标、绿＝任务、橙＝资源、紫＝软目标），编号与后文表格一一对应。
+<b>蓝色粗框</b>标记本人负责的行动者。</div>
+
+<h2>三、利益相关者识别</h2>
+<p>沿用"谁受影响、谁付费、谁监管、谁提供输入"四条线索，沿用组员文档的 S1–S7 编号以便合并，
+并补充 S8（第三方核验方）—— 它是存证层独有的利益相关者，在纯前端/算法视角下不可见。</p>
+
+<table>
+  <tr>
+    <th style="width:40px">编号</th><th style="width:140px">利益相关者</th><th style="width:58px">类型</th>
+    <th>核心关注点</th><th style="width:180px">对本人模块的具体诉求</th>
+  </tr>
+  <tr><td class="c">S1</td><td>内容生产者 / 内容方</td><td class="c"><span class="tag t-role">角色</span></td>
+      <td>自己发布的 AIGC 内容具有可验证、可出示的标识凭证，事后不被否认</td>
+      <td>登记一次即可，不关心链；重复提交不应产生两条记录</td></tr>
+  <tr><td class="c">S2</td><td>内容传播平台（审核 / 发布方）</td><td class="c"><span class="tag t-role">角色</span></td>
+      <td>发布前完成隐式标识核验并加显著提示，履行法定核验义务</td>
+      <td>单条核验可用；结论要能解释；链异常时不能整站挂起</td></tr>
+  <tr><td class="c">S3</td><td>监管 / 审计方</td><td class="c"><span class="tag t-role">角色</span></td>
+      <td>结论可采信、证据链完整、可追溯到具体登记行为</td>
+      <td>可绕过系统直接读链；系统结论必须能被链上数据独立复算</td></tr>
+  <tr><td class="c">S4</td><td>系统运维 / 安全管理员</td><td class="c"><span class="tag t-role">角色</span></td>
+      <td>服务可用、阈值可调、异常可被及时发现</td>
+      <td>上链失败可重试、可对账；合约可灰度迁移</td></tr>
+  <tr><td class="c">S5</td><td>溯源系统本体</td><td class="c"><span class="tag t-agent">代理</span></td>
+      <td>完成抽取、比对、登记、判定与呈现的端到端闭环</td>
+      <td>后端作为编排者，须屏蔽链的交易语义</td></tr>
+  <tr><td class="c">S6</td><td>区块链存证网络（FISCO BCOS）</td><td class="c"><span class="tag t-agent">代理</span></td>
+      <td>提供不可篡改的时间戳与摘要，具备多方共同见证能力</td>
+      <td>写入确定性、可复现、成本可控</td></tr>
+  <tr><td class="c">S7</td><td>指纹模型提供方</td><td class="c"><span class="tag t-agent">代理</span></td>
+      <td>模型可用、版本稳定、预处理一致，保证指纹可复现</td>
+      <td>模型版本必须随指纹落库，否则历史记录不可解释</td></tr>
+  <tr><td class="c">S8</td><td><b>第三方核验方</b><br><span style="color:#5f5e5a;font-size:12px">（公众 / 司法机构 / 平台外主体）</span></td>
+      <td class="c"><span class="tag t-role">角色</span></td>
+      <td>只拿到一份凭证，就应能独立判断它是否为真，<b>不依赖本系统在线</b></td>
+      <td>凭证须自包含：内容编号 + 摘要 + 链上位置 + 合约 ABI 版本</td></tr>
+</table>
+
+<h3>3.1 三种结构关系</h3>
+<p>把八类行动者放在一起看，依赖的方向并不均匀，而是形成三种结构 —— 这三种结构直接决定了本人模块的
+三个设计重心。</p>
+
+<table>
+  <tr>
+    <th style="width:100px">关系类型</th><th style="width:190px">涉及各方与方向</th>
+    <th>具体表现</th><th style="width:220px">对本人模块的影响</th>
+  </tr>
+  <tr>
+    <td><b>纵向委托链</b></td>
+    <td>内容生产者 → 业务后端 → 存证合约</td>
+    <td>生产者把"证明这份内容已登记"整体委托给系统，系统再把"证明不被篡改"这一层转委托给链</td>
+    <td>两级委托意味着<b>后端必须把链的交易语义吃干净</b>：生产者不该知道什么是 gas、回执和块高</td>
+  </tr>
+  <tr>
+    <td><b>横向双点校验</b></td>
+    <td>监管方 → 业务后端<span style="color:#5f5e5a">（软目标）</span><br>
+        监管方 → 存证合约<span style="color:#5f5e5a">（资源）</span></td>
+    <td>监管方一方面要求系统给结论，另一方面绕过系统直接向链取证据，形成两个互不信任的入口</td>
+    <td>系统不能既当运动员又当裁判：<b>结论必须可由链上数据独立复算</b>，不能掺入链下私有状态</td>
+  </tr>
+  <tr>
+    <td><b>第三方旁路</b></td>
+    <td>第三方核验方 → 存证合约</td>
+    <td>完全绕开业务后端，只凭凭证与链读数判真伪；后端此刻是否在线与结论无关</td>
+    <td>凭证格式与合约接口必须<b>对外自解释</b>，且一旦发布就不能随意改签名</td>
+  </tr>
+</table>
+
+<p>这三种结构带来一个不太直观的结论：<b>存证合约是整个系统里唯一同时被"系统内部"（业务后端）
+和"系统外部"（监管、第三方）直接依赖的节点</b>。它不像后端那样有前端替它兜住复杂性 —— 外部使用者
+看到的就是合约本身。因此它的接口一旦定下，改动成本远高于其他任何模块。</p>
+
+<h2>四、系统级战略依赖模型（SD 视图）</h2>
+
+<div class="fig">
+<svg viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1.5 1.5L9 5L1.5 8.5" fill="none" stroke="#888780" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <g stroke="#888780" stroke-width="1" marker-end="url(#ar)">
+    <line x1="195.9" y1="134.5" x2="404.1" y2="245.5"/>
+    <line x1="704.1" y1="134.5" x2="495.9" y2="245.5"/>
+    <line x1="398" y1="270" x2="202" y2="270"/>
+    <line x1="404.1" y1="294.5" x2="195.9" y2="405.5"/>
+    <line x1="450" y1="322" x2="450" y2="478"/>
+    <line x1="700.7" y1="446.4" x2="499.3" y2="513.6"/>
+    <line x1="704.1" y1="405.5" x2="495.9" y2="294.5"/>
+    <line x1="710.7" y1="304.1" x2="489.3" y2="495.9"/>
+  </g>
+
+  <g font-size="13" fill="#2c2c2a" text-anchor="middle" font-weight="500">
+    <circle cx="150" cy="110" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="150" y="115">内容生产者</text>
+
+    <circle cx="150" cy="270" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="150" y="275">指纹服务</text>
+
+    <circle cx="150" cy="430" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="150" y="435">身份认证</text>
+
+    <circle cx="450" cy="270" r="52" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.6"/>
+    <text x="450" y="275">业务后端</text>
+
+    <circle cx="450" cy="530" r="52" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.6"/>
+    <text x="450" y="535">存证合约</text>
+
+    <circle cx="750" cy="110" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="750" y="115">内容传播平台</text>
+
+    <circle cx="750" cy="270" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="750" y="275">第三方核验方</text>
+
+    <circle cx="750" cy="430" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="750" y="435">监管/审计方</text>
+  </g>
+
+  <g font-size="12" font-weight="500" text-anchor="middle">
+    <ellipse cx="300" cy="190" rx="19" ry="14" fill="#e6f1fb" stroke="#185fa5" stroke-width="1"/>
+    <text x="300" y="194" fill="#0c447c">1</text>
+
+    <rect x="576" y="178" width="48" height="24" rx="7" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1"/>
+    <text x="600" y="194" fill="#085041">2</text>
+
+    <rect x="280" y="258" width="40" height="24" fill="#faeeda" stroke="#854f0b" stroke-width="1"/>
+    <text x="300" y="274" fill="#633806">3</text>
+
+    <rect x="280" y="338" width="40" height="24" fill="#faeeda" stroke="#854f0b" stroke-width="1"/>
+    <text x="300" y="354" fill="#633806">4</text>
+
+    <rect x="426" y="388" width="48" height="24" rx="7" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1"/>
+    <text x="450" y="404" fill="#085041">5</text>
+
+    <rect x="580" y="468" width="40" height="24" fill="#faeeda" stroke="#854f0b" stroke-width="1"/>
+    <text x="600" y="484" fill="#633806">6</text>
+
+    <path d="M-30 11 C-41 11 -43 -1 -33 -4 C-37 -15 -23 -19 -15 -13 C-11 -25 7 -25 11 -13 C21 -19 33 -13 29 -2 C41 0 41 11 29 11 Z"
+          transform="translate(600,350)" fill="#eeedfe" stroke="#534ab7" stroke-width="1"/>
+    <text x="600" y="354" fill="#3c3489">7</text>
+
+    <rect x="580" y="388" width="40" height="24" fill="#faeeda" stroke="#854f0b" stroke-width="1"/>
+    <text x="600" y="404" fill="#633806">8</text>
+  </g>
+</svg>
+<p class="cap">图 1　系统级 i* 战略依赖视图（业务层与存证层视角；蓝色粗框为本人负责模块）</p>
+</div>
+
+<div class="legend">
+  <span><svg width="34" height="24"><ellipse cx="17" cy="12" rx="15" ry="9" fill="#e6f1fb" stroke="#185fa5"/></svg>目标 Goal</span>
+  <span><svg width="40" height="24"><rect x="4" y="6" width="32" height="13" rx="5" fill="#e1f5ee" stroke="#0f6e56"/></svg>任务 Task</span>
+  <span><svg width="36" height="24"><rect x="5" y="6" width="26" height="13" fill="#faeeda" stroke="#854f0b"/></svg>资源 Resource</span>
+  <span><svg width="44" height="24"><path d="M6 15 C0 15 -1 7 6 5 C3 -2 12 -5 17 -1 C20 -8 32 -8 35 -1 C42 -4 49 1 46 8 C53 9 53 15 46 15 Z" fill="#eeedfe" stroke="#534ab7"/></svg>软目标 Softgoal</span>
+</div>
+
+<h3>4.1 系统级依赖清单与需求导出</h3>
+<table>
+  <tr>
+    <th style="width:34px">#</th><th style="width:104px">Depender</th><th style="width:96px">Dependee</th>
+    <th style="width:56px">类型</th><th>Dependum（依赖物）</th><th style="width:250px">导出的系统需求</th>
+  </tr>
+  <tr>
+    <td class="c">1</td><td>内容生产者</td><td>业务后端</td><td class="c">目标</td>
+    <td>所提交的内容获得<b>可出示、可独立核验的登记凭证</b></td>
+    <td>登记成功后返回自包含凭证：<code>content_id</code> + 指纹摘要 + 链上位置（合约地址 / 区块号 / 交易哈希）</td>
+  </tr>
+  <tr>
+    <td class="c">2</td><td>内容传播平台</td><td>业务后端</td><td class="c">任务</td>
+    <td>按指纹<b>执行一次登记状态核验</b>并给出结论</td>
+    <td>提供核验入口，输出三态结论（SAME / UNCERTAIN / DIFFERENT）+ 判定依据，不得只返回布尔值</td>
+  </tr>
+  <tr>
+    <td class="c">3</td><td>业务后端</td><td>指纹服务</td><td class="c">资源</td>
+    <td>指纹字节 + <code>model_version</code> + 阈值</td>
+    <td>指纹入库前必须校验维度/长度；<code>model_version</code> 与记录同存，缺版本则拒绝登记（见 FR-B07）</td>
+  </tr>
+  <tr>
+    <td class="c">4</td><td>业务后端</td><td>身份认证</td><td class="c">资源</td>
+    <td>可信的调用方身份与写入权限</td>
+    <td>写操作须校验调用方身份；<code>creator</code> 仅存 <code>keccak256(creator_id)</code>，不存明文（见 CON-1）</td>
+  </tr>
+  <tr>
+    <td class="c">5</td><td>业务后端</td><td>存证合约</td><td class="c">任务</td>
+    <td>把一条登记摘要<b>写入链</b>并获得确认</td>
+    <td>封装交易的"发送—回执—确认"三步，仅当块高确认后置 <code>chain_status=已上链</code>（见 NFR-B03）</td>
+  </tr>
+  <tr>
+    <td class="c">6</td><td>监管 / 审计方</td><td>存证合约</td><td class="c">资源</td>
+    <td>独立于系统的链上证据</td>
+    <td>合约须 <code>emit</code> 结构化事件，字段自足；提供按摘要反查的只读方法</td>
+  </tr>
+  <tr>
+    <td class="c">7</td><td>监管 / 审计方</td><td>业务后端</td><td class="c">软目标</td>
+    <td>系统给出的结论<b>可审计、可复算</b></td>
+    <td>结论不得依赖链下私有状态；任何人用链上数据 + 公开算法应能复现同一判定</td>
+  </tr>
+  <tr>
+    <td class="c">8</td><td>第三方核验方</td><td>存证合约</td><td class="c">资源</td>
+    <td>只凭凭证即可读到的链上记录</td>
+    <td>凭证须包含合约地址与 ABI 版本；合约读方法保持向后兼容，不随意变更签名</td>
+  </tr>
+</table>
+
+<h3>4.2 依赖关系矩阵</h3>
+<p>"行依赖列"，单元格为依赖编号，"—"表示无直接依赖。颜色标注依赖类型。</p>
+
+<table style="font-size:12px">
+  <tr>
+    <th style="width:96px">Depender ＼ Dependee</th>
+    <th>生产者</th><th>传播平台</th><th>监管/审计</th><th>第三方</th>
+    <th>业务后端</th><th>存证合约</th><th>指纹服务</th><th>身份认证</th>
+  </tr>
+  <tr><th>内容生产者</th><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td>
+      <td class="c" style="background:#e6f1fb;font-weight:600">1</td><td class="c">—</td><td class="c">—</td><td class="c">—</td></tr>
+  <tr><th>内容传播平台</th><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td>
+      <td class="c" style="background:#e1f5ee;font-weight:600">2</td><td class="c">—</td><td class="c">—</td><td class="c">—</td></tr>
+  <tr><th>监管 / 审计方</th><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td>
+      <td class="c" style="background:#eeedfe;font-weight:600">7</td>
+      <td class="c" style="background:#faeeda;font-weight:600">6</td><td class="c">—</td><td class="c">—</td></tr>
+  <tr><th>第三方核验方</th><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td>
+      <td class="c">—</td><td class="c" style="background:#faeeda;font-weight:600">8</td><td class="c">—</td><td class="c">—</td></tr>
+  <tr><th>业务后端</th><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td>
+      <td class="c" style="background:#e1f5ee;font-weight:600">5</td>
+      <td class="c" style="background:#faeeda;font-weight:600">3</td>
+      <td class="c" style="background:#faeeda;font-weight:600">4</td></tr>
+  <tr><th>存证合约</th><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td>
+      <td class="c">—</td><td class="c">—</td><td class="c">—</td></tr>
+  <tr><th>指纹服务</th><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td>
+      <td class="c">—</td><td class="c">—</td><td class="c">—</td></tr>
+  <tr><th>身份认证</th><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td>
+      <td class="c">—</td><td class="c">—</td><td class="c">—</td></tr>
+</table>
+
+<p>矩阵可读出三个结论：</p>
+<ol>
+  <li><b>入度呈现"双枢纽"而非单枢纽</b>：业务后端入度 3（1、2、7），存证合约入度 3（5、6、8）。
+      与组员文档"单枢纽"的判断不同 —— 这是因为组员视角停在系统内部，而一旦把监管与第三方纳入，
+      合约就从"被后端调用的一环"升级为<b>与后端并列的信任锚点</b>。</li>
+  <li><b>合约是唯一被系统内外同时直达的节点</b>（入边分别来自后端、监管、第三方）。它的接口变更
+      会同时影响内部实现与外部取证，因此<b>变更成本最高</b>；这一点在图上看不出来，但在依赖的
+      传递性上成立。</li>
+  <li><b>指纹服务与身份认证是纯供给方</b>（出度 0、入度各 1）。它们不依赖任何人，一旦不可用
+      也没有替代者 —— 因此后端必须为它们准备<b>降级路径</b>，而不是假设其常在线。</li>
+</ol>
+
+<div class="note"><b>间接依赖的传递</b>：生产者对后端的目标依赖（1）无法由后端单方面闭合 ——
+后端对指纹服务的资源依赖（3）会沿链条反向削弱它。指纹服务不可用时，登记无法完成，凭证自然无法出具。
+因此"指纹服务不可用"不能只作为内部异常处理，必须<b>对生产者侧显式降级</b>：返回明确的失败原因与
+重试指引，而不是一个模糊的 500。</div>
+
+<h2>五、模块一：业务后端（Spring Boot）的战略依赖模型</h2>
+<p>业务后端的职责不是"转发请求"，而是<b>把链的不确定性收敛成前端可以信任的确定结论</b>。它的依赖
+呈放射状：向上取身份与内容，向右取指纹，向下写链，同时承载监管对可审计性的软目标。六条依赖中，
+只有两条是资源依赖（3、4），其余四条都要求后端承担<b>语义转换</b>——这正是它作为编排者的价值所在。</p>
+
+<div class="fig">
+<svg viewBox="0 0 820 500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1.5 1.5L9 5L1.5 8.5" fill="none" stroke="#888780" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <g stroke="#888780" stroke-width="1" marker-end="url(#ar2)">
+    <line x1="410" y1="124" x2="410" y2="193"/>
+    <line x1="459.5" y1="229.1" x2="640.5" y2="170.9"/>
+    <line x1="459.5" y1="260.9" x2="640.5" y2="319.1"/>
+    <line x1="360.5" y1="260.9" x2="179.5" y2="319.1"/>
+    <line x1="410" y1="366" x2="410" y2="297"/>
+    <line x1="179.5" y1="170.9" x2="360.5" y2="229.1"/>
+  </g>
+
+  <g font-size="13" fill="#2c2c2a" text-anchor="middle" font-weight="500">
+    <circle cx="410" cy="72" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="410" y="77">内容生产者</text>
+
+    <circle cx="690" cy="155" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="690" y="160">指纹服务</text>
+
+    <circle cx="130" cy="155" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="130" y="160">监管/审计方</text>
+
+    <circle cx="410" cy="245" r="52" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.6"/>
+    <text x="410" y="250">业务后端</text>
+
+    <circle cx="690" cy="335" r="52" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.6"/>
+    <text x="690" y="340">存证合约</text>
+
+    <circle cx="130" cy="335" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="130" y="340">身份认证</text>
+
+    <circle cx="410" cy="418" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="410" y="423">内容传播平台</text>
+  </g>
+
+  <g font-size="12" font-weight="500" text-anchor="middle">
+    <rect x="386" y="146.5" width="48" height="24" rx="7" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1"/>
+    <text x="410" y="162.5" fill="#085041">1</text>
+
+    <rect x="530" y="188" width="40" height="24" fill="#faeeda" stroke="#854f0b" stroke-width="1"/>
+    <text x="550" y="204" fill="#633806">2</text>
+
+    <rect x="530" y="278" width="40" height="24" fill="#faeeda" stroke="#854f0b" stroke-width="1"/>
+    <text x="550" y="294" fill="#633806">3</text>
+
+    <rect x="250" y="278" width="40" height="24" fill="#faeeda" stroke="#854f0b" stroke-width="1"/>
+    <text x="270" y="294" fill="#633806">4</text>
+
+    <rect x="386" y="319.5" width="48" height="24" rx="7" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1"/>
+    <text x="410" y="335.5" fill="#085041">5</text>
+
+    <path d="M-30 11 C-41 11 -43 -1 -33 -4 C-37 -15 -23 -19 -15 -13 C-11 -25 7 -25 11 -13 C21 -19 33 -13 29 -2 C41 0 41 11 29 11 Z"
+          transform="translate(270,200)" fill="#eeedfe" stroke="#534ab7" stroke-width="1"/>
+    <text x="270" y="204" fill="#3c3489">6</text>
+  </g>
+</svg>
+<p class="cap">图 2　业务后端 i* 战略依赖视图（蓝色粗框为本人负责模块）</p>
+</div>
+
+<table>
+  <tr>
+    <th style="width:34px">#</th><th style="width:96px">Depender</th><th style="width:96px">Dependee</th>
+    <th style="width:56px">类型</th><th>Dependum</th><th>导出的后端需求</th>
+  </tr>
+  <tr><td class="c">1</td><td>内容生产者</td><td>业务后端</td><td class="c">任务</td>
+      <td>提交内容指纹与元数据，<b>完成一次登记</b></td>
+      <td>R-B1 单一登记入口：接收指纹 + 元数据，返回 <code>content_id</code> 与 <code>chain_status</code>；
+          同一 <code>fingerprint_key</code> 重复提交返回<b>首次结果</b>，不重复上链（FR-B02）</td></tr>
+  <tr><td class="c">2</td><td>业务后端</td><td>指纹服务</td><td class="c">资源</td>
+      <td>指纹字节 + <code>model_version</code> + 阈值</td>
+      <td>R-B2 入库前断言维度（图片 512 / 文本 64 位）与版本非空；任一缺失<b>拒绝登记并返回明确错误码</b>，
+          不得静默降级（见 5.1 隐性需求 2）</td></tr>
+  <tr><td class="c">3</td><td>业务后端</td><td>存证合约</td><td class="c">任务</td>
+      <td>把摘要写入链并获得<b>有效回执</b></td>
+      <td>R-B3 三步封装：发送交易 → 校验 <code>receipt.status</code> → 等待块高确认；只有确认后才置
+          <code>已上链</code>，交易哈希本身不等于成功（见 5.1 隐性需求 1）</td></tr>
+  <tr><td class="c">4</td><td>业务后端</td><td>身份认证</td><td class="c">资源</td>
+      <td>调用方身份与写入权限</td>
+      <td>R-B4 写接口鉴权；链上 <code>creator</code> 字段存 <code>keccak256(creator_id)</code>，
+          明文身份留在链下（CON-1）</td></tr>
+  <tr><td class="c">5</td><td>内容传播平台</td><td>业务后端</td><td class="c">任务</td>
+      <td>给出<b>可直接采信的核验结论</b></td>
+      <td>R-B5 三态输出：由"链上 exists 的二值结果"与"检索置信度"合成 SAME / UNCERTAIN / DIFFERENT，
+          并附命中编号、相似度、阈值、<code>model_version</code></td></tr>
+  <tr><td class="c">6</td><td>监管 / 审计方</td><td>业务后端</td><td class="c">软目标</td>
+      <td>结论<b>可审计、可复算</b></td>
+      <td>R-B6 审计留痕（谁、何时、核验了哪条）+ 结论只依赖"链上数据 + 公开算法"，不掺链下私有状态</td></tr>
+</table>
+
+<h3>5.1 从 SD 视图中读出的三条隐性需求</h3>
+
+<div class="warn">
+<b>（1）交易哈希 ≠ 上链成功 —— 这是本项目最容易埋雷的地方。</b>
+依赖 3 交付的是"写入并获得确认"，但 FISCO BCOS 的 <code>sendTransaction</code> 返回的是交易哈希，
+它只证明<b>交易已被接收</b>，不证明<b>执行成功</b>：合约 <code>require</code> 失败时交易照样上链、照样有哈希，
+但状态回滚。<code>store()</code> 返回 <code>false</code> 或抛异常时若直接置为"已上链"，
+生产者拿到的凭证就是<b>指向空记录的死链</b>。对应措施：必须读取 receipt 的 <code>status</code>
+（0x0 才是成功），并等待至少 1 个块确认，才能返回凭证。
+该要求不是任何一方口头提出的，而是从"任务依赖的交付物是'确认'而非'回执'"这一语义差里推出来的。
+</div>
+
+<p><b>（2）幂等是被"重试"逼出来的，而链上没有事务可回滚。</b>
+链下库可以用唯一索引挡重复，链上不能：同一摘要连续写两次，就是两条不可撤销的记录，且第二条通常
+不是"覆盖"而是"新增映射"（取决于合约实现）。因此 <code>fingerprint_key</code> 必须在<b>入库前</b>唯一，
+并在合约侧同样做"已存在则拒绝"的判断 —— 双保险。否则一次网络超时重试，就会在链上留下两条互不相认的记录。</p>
+
+<p><b>（3）链下库与链无法放进同一个事务里。</b>
+"写库成功、上链失败"与"上链成功、写库失败"都是必然发生的中间态，而两阶段提交在这里不成立。这正是
+第一节把链下库定级为"派生副本"的实际原因：任何不一致都只能靠 <code>pending</code> 状态 + 重试 +
+事件日志对账来收敛，不能靠事务保证。对应需求即 FR-B06（对账）与 NFR-B04（最终一致窗口）。</p>
+
+<h2>六、模块二：联盟链存证层（合约 + 节点）的战略依赖模型</h2>
+<p>合约的职责边界很窄：<b>只做确定性的读写与登记，不做判定、不做检索、不做任何依赖外部世界的计算</b>。
+它的依赖结构是一个菱形：左侧被业务后端驱动，右侧向链节点委托共识与持久化，上下两侧则是外部取证方
+对它的直接读取。这个结构解释了一件事 —— 合约的设计自由度比想象中低得多，因为它的每个外部接口
+都同时被三类不同动机的使用者盯着。</p>
+
+<div class="fig">
+<svg viewBox="0 0 820 440" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1.5 1.5L9 5L1.5 8.5" fill="none" stroke="#888780" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <g stroke="#888780" stroke-width="1" marker-end="url(#ar3)">
+    <line x1="163.3" y1="129.3" x2="341.7" y2="200.7"/>
+    <line x1="163.3" y1="310.7" x2="341.7" y2="239.3"/>
+    <line x1="438.2" y1="239.6" x2="611.8" y2="310.4"/>
+    <line x1="611.8" y1="129.6" x2="438.2" y2="200.4"/>
+  </g>
+
+  <g font-size="13" fill="#2c2c2a" text-anchor="middle" font-weight="500">
+    <circle cx="115" cy="110" r="52" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.6"/>
+    <text x="115" y="115">业务后端</text>
+
+    <circle cx="115" cy="330" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="115" y="335">运维管理员</text>
+
+    <circle cx="390" cy="220" r="52" fill="#e6f1fb" stroke="#185fa5" stroke-width="1.6"/>
+    <text x="390" y="225">存证合约</text>
+
+    <circle cx="660" cy="110" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="660" y="115">监管/审计方</text>
+
+    <circle cx="660" cy="330" r="52" fill="#ffffff" stroke="#444441" stroke-width="1.3"/>
+    <text x="660" y="335">链节点/共识</text>
+  </g>
+
+  <g font-size="12" font-weight="500" text-anchor="middle">
+    <rect x="228.5" y="153" width="48" height="24" rx="7" fill="#e1f5ee" stroke="#0f6e56" stroke-width="1"/>
+    <text x="252.5" y="169" fill="#085041">1</text>
+
+    <path d="M-30 11 C-41 11 -43 -1 -33 -4 C-37 -15 -23 -19 -15 -13 C-11 -25 7 -25 11 -13 C21 -19 33 -13 29 -2 C41 0 41 11 29 11 Z"
+          transform="translate(252.5,275)" fill="#eeedfe" stroke="#534ab7" stroke-width="1"/>
+    <text x="252.5" y="279" fill="#3c3489">2</text>
+
+    <rect x="505" y="263" width="40" height="24" fill="#faeeda" stroke="#854f0b" stroke-width="1"/>
+    <text x="525" y="279" fill="#633806">3</text>
+
+    <rect x="505" y="153" width="40" height="24" fill="#faeeda" stroke="#854f0b" stroke-width="1"/>
+    <text x="525" y="169" fill="#633806">4</text>
+  </g>
+</svg>
+<p class="cap">图 3　联盟链存证层 i* 战略依赖视图（蓝色粗框为本人负责模块）</p>
+</div>
+
+<table>
+  <tr>
+    <th style="width:34px">#</th><th style="width:96px">Depender</th><th style="width:96px">Dependee</th>
+    <th style="width:56px">类型</th><th>Dependum</th><th>导出的合约需求</th>
+  </tr>
+  <tr><td class="c">1</td><td>业务后端</td><td>存证合约</td><td class="c">任务</td>
+      <td>写入一条登记摘要，并<b>可查询</b></td>
+      <td>R-C1 契约最小面：<code>store</code> / <code>query</code> / <code>exists</code> / <code>count</code>
+          四个方法（已实现并验证）；<code>store</code> 对已存在摘要返回失败而非覆盖</td></tr>
+  <tr><td class="c">2</td><td>运维管理员</td><td>存证合约</td><td class="c">软目标</td>
+      <td>合约可观测、可迁移</td>
+      <td>R-C2 事件 <code>EvidenceStored</code> 字段自足（摘要 / 类型 / 模型 / 创作者承诺 / 时间）；
+          合约地址与 ABI 版本写入配置，为"新合约 + 数据迁移"预留路径</td></tr>
+  <tr><td class="c">3</td><td>存证合约</td><td>链节点/共识</td><td class="c">资源</td>
+      <td>共识确认与持久化存储</td>
+      <td>R-C3 合约只依赖节点提供的确定性环境：禁用随机数、<code>block.timestamp</code> 不参与业务判定；
+          存储槽数量固定，写入成本可预估</td></tr>
+  <tr><td class="c">4</td><td>监管 / 审计方</td><td>存证合约</td><td class="c">资源</td>
+      <td>可直接解码的链上记录</td>
+      <td>R-C4 只读方法对外完全开放（无需系统账号）；事件日志可独立解析，不依赖后端文档</td></tr>
+</table>
+
+<h3>6.1 三条合约层的隐性需求</h3>
+<p><b>（1）<code>mapping</code> 不可遍历，"全量清单"只能靠事件。</b>Solidity 的 mapping 没有键列表，
+合约内部无法回答"一共有哪些指纹"。因此对账、统计、数据迁移的唯一出口是事件日志。这意味着
+<b>事件字段一旦缺失，后期无法补救</b> —— 链上历史不可修改，缺的字段就是永久缺失。事件设计必须一次到位，
+这也是 R-C2 把"字段自足"写成硬要求的原因。</p>
+
+<p><b>（2）存储是唯一的成本变量。</b>合约的计算远比存储便宜：一个存储槽（32 字节）的写入成本远高于
+成百上千次算术运算。所以"元数据上链"不能字面理解 —— 变长字符串（如 <code>metadata</code>）的写入成本
+随长度线性增长且无天然上限。工程做法是：<b>定长字段直接存，变长内容存哈希</b>，并在入口处限制长度。
+本项目的 <code>metadata</code> 因此应约束为短标识或摘要，而非完整 JSON。</p>
+
+<p><b>（3）合约没有"升级"，只有"迁移"。</b>已部署合约的代码不可更改（代理模式除外，但会引入新的信任假设）。
+因此版本演进只能靠"部署新合约 + 把旧记录按事件日志重放到新合约"。这条约束反向要求：
+事件日志必须能<b>完整重建</b>合约状态 —— 否则升级即等于丢数据。这就是"事件字段自足"和"对账可重建"
+在架构上其实是一件事。</p>
+
+<h2>七、需求的分类、优先级与规约</h2>
+<p>前述依赖逐条转化为需求后，按"功能需求（FR）/ 非功能需求（NFR）/ 外部约束（CON）"三类归并，
+并以 MoSCoW 标注优先级。<b>编号采用 <code>FR-B</code>（业务后端）/ <code>FR-C</code>（存证合约）前缀，
+与组员文档的 <code>FR-1…FR-7</code> 不重叠</b>，合并时无需重新编号。</p>
+
+<table>
+  <tr>
+    <th style="width:66px">编号</th><th style="width:52px">类别</th><th style="width:54px">优先级</th>
+    <th>需求描述</th><th style="width:104px">来源依赖</th>
+  </tr>
+  <tr><td class="c">FR-B01</td><td class="c">功能</td><td class="c">Must</td>
+      <td>登记：接收指纹与元数据，生成 <code>content_id</code>，异步上链，立即返回凭证与 <code>chain_status</code></td><td>图2-1</td></tr>
+  <tr><td class="c">FR-B02</td><td class="c">功能</td><td class="c">Must</td>
+      <td>幂等：同一 <code>fingerprint_key</code> 重复登记返回首次结果，不产生第二条记录、不重复上链</td><td>图2-1</td></tr>
+  <tr><td class="c">FR-B03</td><td class="c">功能</td><td class="c">Must</td>
+      <td>查询：按 <code>content_id</code> 精确查询；按指纹摘要查链上记录与链上位置</td><td>图1-1、图1-5</td></tr>
+  <tr><td class="c">FR-B04</td><td class="c">功能</td><td class="c">Must</td>
+      <td>核验：输出 SAME / UNCERTAIN / DIFFERENT 三态 + 命中编号、相似度、阈值、<code>model_version</code></td><td>图2-5</td></tr>
+  <tr><td class="c">FR-B05</td><td class="c">功能</td><td class="c">Must</td>
+      <td>一致性状态机：<code>pending / confirmed / failed</code> 三态迁移，失败可重试且重试不产生新记录</td><td>图2-3</td></tr>
+  <tr><td class="c">FR-B06</td><td class="c">功能</td><td class="c">Should</td>
+      <td>对账：从合约事件日志重建全量清单，与库内清单做差集，输出告警报告</td><td>图3-2、图1-6</td></tr>
+  <tr><td class="c">FR-B07</td><td class="c">功能</td><td class="c">Must</td>
+      <td>版本落库：<code>model_version</code> 与阈值随记录持久化，历史结论依其原版本解释</td><td>图2-2</td></tr>
+  <tr><td class="c">FR-B08</td><td class="c">功能</td><td class="c">Should</td>
+      <td>审计留痕：记录"谁在何时以何结论核验了哪条内容"，支持按时间与内容导出</td><td>图2-6</td></tr>
+  <tr><td class="c">FR-C01</td><td class="c">功能</td><td class="c">Must</td>
+      <td><code>store(hash, contentType, aiModel, creator, metadata)</code> 返回 bool；已存在则返回 false 不覆盖</td><td>图3-1</td></tr>
+  <tr><td class="c">FR-C02</td><td class="c">功能</td><td class="c">Must</td>
+      <td><code>query(hash)</code> 返回 5 字段；<code>exists(hash)</code> 返回 bool；<code>totalCount</code> 返回总量</td><td>图3-1</td></tr>
+  <tr><td class="c">FR-C03</td><td class="c">功能</td><td class="c">Should</td>
+      <td>写入成功后 <code>emit EvidenceStored</code>，字段自足，可独立重建全量清单</td><td>图3-2</td></tr>
+  <tr><td class="c">FR-C04</td><td class="c">功能</td><td class="c">Must</td>
+      <td>写权限控制：仅授权账户可调用 <code>store</code>；读方法对外完全开放</td><td>图1-4、图3-4</td></tr>
+  <tr><td class="c">NFR-B01</td><td class="c">非功能</td><td class="c">Should</td>
+      <td>核验响应 ≤ 1 s（热态）；登记类接口不等待链确认，写入延迟 ≤ 300 ms 返回受理</td><td>图2-5</td></tr>
+  <tr><td class="c">NFR-B02</td><td class="c">非功能</td><td class="c">Must</td>
+      <td>非阻塞：上链失败或链不可用不得导致登记接口整体失败，须降级为 <code>pending</code> 并可恢复</td><td>图2-3</td></tr>
+  <tr><td class="c">NFR-B03</td><td class="c">非功能</td><td class="c">Must</td>
+      <td>确认语义：仅当 receipt.status = 0x0 且达到确认块高，状态才置为"已上链"</td><td>图2-3</td></tr>
+  <tr><td class="c">NFR-B04</td><td class="c">非功能</td><td class="c">Should</td>
+      <td>最终一致：链与库的差异窗口 ≤ 5 min，且可由对账任务自动收敛</td><td>图2-3、图3-2</td></tr>
+  <tr><td class="c">NFR-B05</td><td class="c">非功能</td><td class="c">Must</td>
+      <td>可复算：任何判定可由第三方用链上数据 + 公开算法独立复现，不依赖链下私有状态</td><td>图1-7</td></tr>
+  <tr><td class="c">NFR-C01</td><td class="c">非功能</td><td class="c">Must</td>
+      <td>确定性：合约不得使用随机数、外部调用、可变时间做业务判定，保证同输入同结果</td><td>图3-3</td></tr>
+  <tr><td class="c">NFR-C02</td><td class="c">非功能</td><td class="c">Should</td>
+      <td>成本可控：单次写入的存储槽数量固定；变长字段以哈希替代</td><td>图3-3</td></tr>
+  <tr><td class="c">NFR-C03</td><td class="c">非功能</td><td class="c">Should</td>
+      <td>可迁移：合约地址与 ABI 版本可配置，具备"新合约 + 事件重放"的升级路径</td><td>图3-2</td></tr>
+  <tr><td class="c">CON-1</td><td class="c">约束</td><td class="c">Must</td>
+      <td>上链仅存摘要与<code>keccak256(creator_id)</code>；可定位到个人的信息一律不上链（个保法）</td><td>外部法规</td></tr>
+  <tr><td class="c">CON-2</td><td class="c">约束</td><td class="c">Must</td>
+      <td>采用联盟链而非公链，并完成区块链信息服务备案</td><td>外部法规</td></tr>
+  <tr><td class="c">CON-3</td><td class="c">约束</td><td class="c">Must</td>
+      <td>指纹约定：<code>fingerprint_key = SHA-256(指纹字节)</code>，与组员模块一致，不得单方面变更</td><td>组内契约</td></tr>
+  <tr><td class="c">CON-4</td><td class="c">约束</td><td class="c">Must</td>
+      <td>元数据字段须符合 GB 45438-2025 与《标识办法》</td><td>外部法规</td></tr>
+</table>
+
+<div class="note"><b>优先级判定口径</b>：Must＝法规强制或核心闭环不可或缺；Should＝显著影响可用性但可降级；
+Could＝增强项。约束类一律 Must —— 它是设计空间的外部边界，不是"要不要做"的选择题。</div>
+
+<h2>八、与组员模块的接口契约</h2>
+<p>这是本次分工最容易被忽略、也最容易出事的部分。<b>两份文档由两人分别撰写，如果契约不先钉死，
+就会写出两套互相矛盾的需求</b>（例如"指纹是 64 位"与"指纹是 512 维"同时成立）。以下五条为双方评审结论，
+也是本文与组员文档能够合并的前提。</p>
+
+<table>
+  <tr>
+    <th style="width:96px">契约项</th><th style="width:150px">约定内容</th><th style="width:96px">归属</th><th>不一致时的后果</th>
+  </tr>
+  <tr><td>指纹形式</td>
+      <td>图片 = CLIP 512 维向量；文本 = 64 位 SimHash。两者<b>不混用同一字段</b>，以 <code>modality</code> 区分</td>
+      <td class="c">组员</td>
+      <td>维度错位会写入不可用的 key，且链上不可撤销</td></tr>
+  <tr><td>索引键</td>
+      <td><code>fingerprint_key = SHA-256(指纹字节)</code>，由<b>后端</b>统一计算，指纹服务不参与</td>
+      <td class="c">本人</td>
+      <td>若两处各算一次，浮点序列化差异会导致同图两 key</td></tr>
+  <tr><td>可复现性</td>
+      <td>同输入 + 同 <code>model_version</code> 必须逐字节相同；结果必带 <code>model_version</code></td>
+      <td class="c">组员</td>
+      <td>key 漂移 → 链上出现两条互不相认的记录</td></tr>
+  <tr><td>判定权</td>
+      <td>指纹服务只算相似度；<b>判定在后端</b>；前端只呈现三态。即"算—判—呈"三段分离</td>
+      <td class="c">本人</td>
+      <td>判定下沉到前端则无法集中治理，也无法复算</td></tr>
+  <tr><td>检索归属</td>
+      <td>候选筛选（近邻检索）在<b>后端</b>的链下索引完成，指纹服务不做检索</td>
+      <td class="c">本人</td>
+      <td>两处都做检索会重复消耗算力且结果不一致</td></tr>
+</table>
+
+<div class="warn"><b>为什么要专门写这一节</b>：组员文档第七节的依赖 4 已明确"指纹服务只输出向量与相似度，
+不做检索、不下判定"，第八节的冲突 3 也判定"判定统一放在后端"。这两条与本文的表结构一致，
+说明双方对边界的理解已经对齐。<b>若合并时发现表述冲突，以本节为准</b>，因为它同时约束了两份文档。</div>
+
+<h2>九、跨模块依赖冲突与风险</h2>
+<table>
+  <tr><th style="width:130px">冲突点</th><th style="width:170px">冲突双方</th><th>性质</th><th style="width:280px">处置建议</th></tr>
+  <tr>
+    <td>确定性 vs 指纹漂移</td>
+    <td>图2-1（任务：幂等登记）↔ 组员图3-1（任务：算指纹）</td>
+    <td>后端要求"同一内容只产生一条记录"，但指纹服务若存在浮点误差，同一张图两次算出不同 key，"同一内容"在系统里就变成了两条</td>
+    <td>把可复现性写进指纹服务的验收项（组员 NFR-3）；后端在入库前对指纹做<b>归一化</b>（定点量化后再哈希），并保留 <code>model_version</code> 以便追溯</td>
+  </tr>
+  <tr>
+    <td>二值 vs 三态</td>
+    <td>图1-2（任务：核验结论）↔ 图3-1（资源：链上 exists）</td>
+    <td>链只能回答"存在 / 不存在"，而业务需要"相同 / 不确定 / 不同"。<code>UNCERTAIN</code> 根本不来自链，而来自检索置信度与文本过短</td>
+    <td>后端显式定义合成规则：<code>exists=false</code> 且检索无候选 → DIFFERENT；有候选但距离超阈值 → UNCERTAIN；命中且重算一致 → SAME。规则须写进文档，不能留在代码里</td>
+  </tr>
+  <tr>
+    <td>审计旁路 vs 系统结论</td>
+    <td>图3-4（资源：监管直读链）↔ 图2-6（软目标：结论可审计）</td>
+    <td>监管可以绕过系统取证，若系统结论掺入了链下私有状态（如缓存的相似度），就会出现"系统说有、链上没有"</td>
+    <td>结论必须<b>可复算</b>：核验结果中所有影响判定的量（指纹、阈值、版本、命中编号）都要能在链上或公开输入中找到依据</td>
+  </tr>
+  <tr>
+    <td>元数据完整 vs 上链成本</td>
+    <td>图3-3（资源：持久化）↔ CON-4（合规字段齐全）</td>
+    <td>合规要求字段多，链上存储按槽计价，字段越多成本越高；而变长字段成本不可预估</td>
+    <td>分层：定长核心字段上链；完整元数据留链下，其哈希作为 <code>metadata</code> 上链，形成"可校验的引用"而非"全量复制"</td>
+  </tr>
+</table>
+
+<h2>十、方法局限与后续工作</h2>
+<p>SD 视图擅长表达"谁依赖谁、依赖什么、依赖哪一类"，适合早期的责任边界划分与接口谈判；但它
+<b>不表达"为什么"与"如何满足"</b>。例如软目标"结论可审计"具体由哪些子目标支撑、各子目标之间是正贡献
+还是负贡献，SD 无法刻画 —— 第六节的四条隐性需求，本质上已经越过了 SD 的表达边界，属于从依赖语义
+反推出来的补充分析。</p>
+<p>因此下一步工作为：</p>
+<ol>
+  <li>在 <b>SR（Strategic Rationale）视图</b>中展开业务后端与合约的内部意图，用 means-end 与
+      task-decomposition 把"结论可审计""写入不阻塞"分解为可度量子目标，用 contribution 链接标注正负贡献；</li>
+  <li>由 SR 导出<b>用例模型</b>（登记、核验、查询、对账、审计导出），与 SD 交叉校验是否存在无主依赖；</li>
+  <li>将本文需求条目与组员需求合并为统一编号的<b>需求规格说明</b>，为每条 NFR 设定可量化验收指标
+      （核验响应、上链确认时延、对账收敛窗口、复算一致率），并建立<b>需求—模块—测试用例</b>追踪矩阵。</li>
+</ol>
+
+</body>
+</html>

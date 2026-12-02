@@ -1,0 +1,37 @@
+<Slide style={{ width: 1280, height: 720, padding: 0, background: '#0E3F8C', flexDirection: 'column', position: 'relative' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 8, background: '#1E4FA8' }} />
+
+  <Box style={{ flex: 1, flexDirection: 'column', gap: 36, padding: '80px 80px 40px 80px', alignItems: 'center' }}>
+    <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#FFFFFF' }}>进度安排</Text>
+
+    {/* 进度时间轴 */}
+    <Box style={{ flexDirection: 'row', gap: 24, width: 1120, justifyContent: 'center' }}>
+      {[
+        { p: '已完成', items: '区块链环境搭建\n智能合约开发\n后端连链 + 接口' },
+        { p: '进行中', items: '指纹服务对接\n前端界面开发' },
+        { p: '待完成', items: '前后端联调\n系统测试与优化\n论文撰写' }
+      ].map((g, i) => (
+        <Box key={g.p} style={{ flex: 1, flexDirection: 'column', gap: 12, padding: '22px 24px', background: i === 0 ? '#1E4FA8' : 'rgba(255,255,255,0.08)', borderRadius: 12, border: '1px solid rgba(255,255,255,0.2)' }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Box style={{ width: 12, height: 12, background: i === 0 ? '#3D7BD9' : '#FFC107', borderRadius: 6 }} />
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF' }}>{g.p}</Text>
+          </Box>
+          <Text style={{ fontSize: 16, color: '#C9D8F5', lineHeight: 1.7, whiteSpace: 'pre-line' }}>{g.items}</Text>
+        </Box>
+      ))}
+    </Box>
+
+    {/* 已跑通的技术栈 */}
+    <Box style={{ flexDirection: 'row', gap: 14, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }}>
+      {['Vue3', 'SpringBoot', 'FISCO BCOS v3.11', 'Solidity', 'simhash/CLIP'].map((t) => (
+        <Box key={t} style={{ padding: '8px 20px', background: 'rgba(255,255,255,0.12)', borderRadius: 20, border: '1px solid rgba(255,255,255,0.3)' }}>
+          <Text style={{ fontSize: 16, color: '#E8EFF8' }}>{t}</Text>
+        </Box>
+      ))}
+    </Box>
+  </Box>
+
+  <Box style={{ height: 100, background: 'rgba(0,0,0,0.15)', alignItems: 'center', justifyContent: 'center' }}>
+    <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#FFFFFF' }}>恳请各位老师批评指正</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,60 @@
+<Slide style={{ width: 1280, height: 720, padding: '40px 40px 40px 40px', background: '#FFFFFF', flexDirection: 'column' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', height: 88, borderBottom: '3px solid #1E4FA8' }}>
+    <Box style={{ width: 6, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+    <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#0E3F8C', marginLeft: 16 }}>需求分析</Text>
+    <Text style={{ fontSize: 16, color: '#8B97A8', marginLeft: 16, marginTop: 10 }}>02 需求分析</Text>
+  </Box>
+
+  <Box style={{ flex: 1, flexDirection: 'row', gap: 40, marginTop: 28 }}>
+    {/* 左侧标题栏 */}
+    <Box style={{ width: 300, flexDirection: 'column', gap: 16, padding: 24, background: '#0E3F8C', borderRadius: 12 }}>
+      <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.4 }}>系统要解决的<br />核心问题</Text>
+      <Box style={{ width: 60, height: 3, background: '#3D7BD9' }} />
+      <Text style={{ fontSize: 16, color: '#C9D8F5', lineHeight: 1.6 }}>
+        回答两个问题：<br />① 这段内容是谁、用什么模型生成的？<br />② 它有没有被篡改过？
+      </Text>
+    </Box>
+
+    {/* 右侧内容 */}
+    <Box style={{ flex: 1, flexDirection: 'column', gap: 20 }}>
+      <Box style={{ flexDirection: 'column', gap: 12 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8' }}>功能需求</Text>
+        <Box style={{ flexDirection: 'row', gap: 14, flexWrap: 'wrap' }}>
+          {[
+            '内容指纹提取', '上链存证', '链上查证',
+            '存在性判断', '生成溯源', '元数据记录'
+          ].map((f) => (
+            <Box key={f} style={{ padding: '10px 20px', background: '#E8EFF8', borderRadius: 20 }}>
+              <Text style={{ fontSize: 16, color: '#0E3F8C', fontWeight: 'bold' }}>{f}</Text>
+            </Box>
+          ))}
+        </Box>
+      </Box>
+
+      <Box style={{ flexDirection: 'column', gap: 12 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8' }}>非功能需求</Text>
+        <Box style={{ flexDirection: 'column', gap: 10 }}>
+          {[
+            { t: '指纹鲁棒性', d: '指纹算法需对轻微修改、压缩、缩放保持稳定，能识别「同一内容的变体」。' },
+            { t: '存证不可篡改', d: '存证记录一经上链不可修改，保证凭证的真实性与长期有效性。' },
+            { t: '查询高效', d: '凭指纹快速定位存证记录，响应时间满足交互要求。' },
+            { t: '系统可扩展', d: '支持多种内容类型（图片 / 文本 / 视频），便于后续接入新模型。' }
+          ].map((item) => (
+            <Box key={item.t} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+              <Box style={{ width: 8, height: 8, background: '#1E4FA8', borderRadius: 4, marginTop: 8 }} />
+              <Box style={{ flex: 1 }}>
+                <Text style={{ fontSize: 18, color: '#1A2230', fontWeight: 'bold' }}>{item.t}</Text>
+                <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.5 }}>{item.d}</Text>
+              </Box>
+            </Box>
+          ))}
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>人工智能学院 · 区块链方向</Text>
+    <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>06 / 11</Text>
+  </Box>
+</Slide>

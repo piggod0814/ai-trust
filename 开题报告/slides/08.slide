@@ -1,0 +1,46 @@
+<Slide style={{ width: 1280, height: 720, padding: '40px 40px 40px 40px', background: '#FFFFFF', flexDirection: 'column' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', height: 88, borderBottom: '3px solid #1E4FA8' }}>
+    <Box style={{ width: 6, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+    <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#0E3F8C', marginLeft: 16 }}>核心技术</Text>
+    <Text style={{ fontSize: 16, color: '#8B97A8', marginLeft: 16, marginTop: 10 }}>03 技术方案</Text>
+  </Box>
+
+  <Box style={{ flex: 1, flexDirection: 'row', gap: 40, marginTop: 28, alignItems: 'center' }}>
+    {/* 左：文字 */}
+    <Box style={{ flex: 1.2, flexDirection: 'column', gap: 18 }}>
+      <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>两大核心技术</Text>
+
+      <Box style={{ flexDirection: 'column', gap: 8, padding: '16px 20px', background: '#F7F9FC', borderRadius: 10, border: '1px solid #E5E7EB' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>① 内容指纹（simhash / CLIP）</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>
+          利用感知哈希或 CLIP 模型将内容映射为 64 位指纹串。同类内容指纹相近，可用于相似度比对，且对轻微修改保持稳定。
+        </Text>
+      </Box>
+
+      <Box style={{ flexDirection: 'column', gap: 8, padding: '16px 20px', background: '#F7F9FC', borderRadius: 10, border: '1px solid #E5E7EB' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>② 区块链存证（FISCO BCOS）</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>
+          智能合约以 mapping 维护「指纹 → 记录」登记表；PBFT 共识保证数据一致；存证一旦上链不可篡改、可追溯。
+        </Text>
+      </Box>
+
+      <Box style={{ flexDirection: 'column', gap: 8, padding: '16px 20px', background: '#F7F9FC', borderRadius: 10, border: '1px solid #E5E7EB' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>③ 关键字段</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>
+          存证记录含：内容指纹、内容类型、AI 模型、生成者、元数据、时间戳——覆盖「谁生成、用什么生成、何时生成」全要素。
+        </Text>
+      </Box>
+    </Box>
+
+    {/* 右：流程 SVG */}
+    <Box style={{ flex: 1, flexDirection: 'column', gap: 12 }}>
+      <Image src="assets/fingerprint_flow.svg" style={{ width: 480, height: 360 }} />
+      <Text style={{ fontSize: 14, color: '#8B97A8', textAlign: 'center' }}>图：内容存证与验真的完整流程</Text>
+    </Box>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>人工智能学院 · 区块链方向</Text>
+    <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>08 / 11</Text>
+  </Box>
+</Slide>

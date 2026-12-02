@@ -1,0 +1,43 @@
+<Slide style={{ width: 1280, height: 720, padding: '40px 40px 40px 40px', background: '#FFFFFF', flexDirection: 'column' }}>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', height: 88, borderBottom: '3px solid #1E4FA8' }}>
+    <Box style={{ width: 6, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+    <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#0E3F8C', marginLeft: 16 }}>目录</Text>
+    <Text style={{ fontSize: 16, color: '#8B97A8', marginLeft: 16, marginTop: 10 }}>CONTENTS</Text>
+  </Box>
+
+  <Box style={{ flex: 1, flexDirection: 'row', gap: 48, marginTop: 28 }}>
+    <Box style={{ width: 340, flexDirection: 'column', gap: 20, padding: 24, background: '#F0F5FC', borderRadius: 12 }}>
+      <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.4 }}>
+        从问题出发，<br />给出可行方案
+      </Text>
+      <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.6 }}>
+        围绕「AI 生成内容的可信标识」这一核心问题，从背景、需求、方案到难点，逐步展开。
+      </Text>
+      <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 8 }}>4 个章节 · 11 页</Text>
+    </Box>
+
+    <Box style={{ flex: 1, flexDirection: 'column', gap: 18, justifyContent: 'center' }}>
+      {[
+        { n: '01', t: '选题背景与意义', d: 'AI 生成内容真假难辨，可信标识需求迫切' },
+        { n: '02', t: '需求分析', d: '功能需求与非功能需求梳理' },
+        { n: '03', t: '技术方案', d: '总体架构、核心技术、功能模块' },
+        { n: '04', t: '难点与进度', d: '技术难点、对策与进度安排' }
+      ].map((item) => (
+        <Box key={item.n} style={{ flexDirection: 'row', alignItems: 'center', gap: 20, padding: '16px 24px', background: '#F7F9FC', borderRadius: 10, border: '1px solid #E5E7EB' }}>
+          <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1E4FA8' }}>{item.n}</Text>
+          <Box style={{ width: 1, height: 40, background: '#D6DCE5' }} />
+          <Box style={{ flex: 1 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>{item.t}</Text>
+            <Text style={{ fontSize: 15, color: '#8B97A8', marginTop: 2 }}>{item.d}</Text>
+          </Box>
+          <Text style={{ fontSize: 22, color: '#3D7BD9' }}>›</Text>
+        </Box>
+      ))}
+    </Box>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20 }}>
+    <Text style={{ fontSize: 14, color: '#8B97A8' }}>人工智能学院 · 区块链方向</Text>
+    <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>02 / 11</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>StarUML 绘图教学 · 情景建模四张图</title>
+<style>
+  :root{
+    --ink:#1c2431; --ink-2:#48546a; --ink-3:#7a879c;
+    --line:#dfe4ec; --bg:#ffffff; --bg-2:#f6f8fb; --accent:#2b5cff;
+    --warn:#c2410c; --warn-bg:#fff6ed; --ok:#0f7b4f; --ok-bg:#eefbf4;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:40px 24px 80px; background:var(--bg-2); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    font-size:15px; line-height:1.75;
+  }
+  .page{max-width:960px; margin:0 auto; background:var(--bg); border-radius:10px;
+        box-shadow:0 1px 3px rgba(20,30,50,.06),0 8px 30px rgba(20,30,50,.05);
+        padding:52px 60px 70px;}
+  h1{font-size:27px; line-height:1.4; margin:0 0 6px; letter-spacing:-.2px}
+  .sub{color:var(--ink-3); font-size:13.5px; margin-bottom:36px; padding-bottom:20px;
+       border-bottom:1px solid var(--line)}
+  h2{font-size:20px; margin:52px 0 14px; padding-left:12px; border-left:4px solid var(--accent);
+     line-height:1.4}
+  h3{font-size:16px; margin:28px 0 8px; color:var(--ink)}
+  h4{font-size:14px; margin:20px 0 6px; color:var(--ink-2)}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0; padding-left:24px}
+  li{margin:5px 0}
+  code{background:#eef1f7; color:#1e3a8a; padding:1.5px 5px; border-radius:4px;
+       font-family:Consolas,"Courier New",monospace; font-size:13px}
+  kbd{background:#fff; border:1px solid #c8d0dd; border-bottom-width:2px; border-radius:4px;
+      padding:1px 6px; font-family:Consolas,monospace; font-size:12.5px; color:#26303f}
+  .lead{background:#f0f5ff; border-left:3px solid var(--accent); padding:12px 16px;
+        border-radius:0 6px 6px 0; margin:16px 0; font-size:14.5px; color:#233a6b}
+  .warn{background:var(--warn-bg); border-left:3px solid var(--warn); padding:12px 16px;
+        border-radius:0 6px 6px 0; margin:16px 0; font-size:14.5px; color:#7c2d12}
+  .ok{background:var(--ok-bg); border-left:3px solid var(--ok); padding:12px 16px;
+      border-radius:0 6px 6px 0; margin:16px 0; font-size:14.5px; color:#065f46}
+  table{border-collapse:collapse; width:100%; margin:14px 0; font-size:13.5px}
+  th,td{border:1px solid var(--line); padding:8px 11px; text-align:left; vertical-align:top}
+  th{background:#f2f5fa; font-weight:600; color:var(--ink-2)}
+  td code{font-size:12.5px}
+  .fig{margin:24px 0 8px; padding:18px; background:#fff; border:1px solid var(--line);
+       border-radius:8px; overflow-x:auto}
+  .fig svg{display:block; margin:0 auto; max-width:100%; height:auto}
+  .cap{text-align:center; color:var(--ink-3); font-size:13px; margin:10px 0 30px}
+  .step{background:#fafbfd; border:1px solid var(--line); border-radius:8px;
+        padding:14px 20px; margin:14px 0}
+  .step ol{margin:6px 0}
+  .step li{margin:7px 0}
+  .tag{display:inline-block; background:#e8eeff; color:#26408b; font-size:12px;
+       padding:1px 8px; border-radius:20px; margin-right:6px; vertical-align:1px}
+  hr{border:0; border-top:1px solid var(--line); margin:44px 0}
+  @media print{
+    body{background:#fff; padding:0; font-size:11.5pt}
+    .page{box-shadow:none; padding:0; max-width:none}
+    h2{page-break-after:avoid}
+    .fig,.step,table{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>StarUML 绘图教学：情景建模四张图</h1>
+<div class="sub">
+  项目：基于区块链的 AI 生成内容可信标识系统　模块：业务后端 + 联盟链存证层<br>
+  对应作业任务一（5%）：基于用例的情景建模 · UML 图 + 文字说明
+</div>
+
+<div class="lead">
+<strong>先明确一件事。</strong>作业要求“使用 UML 建模相关工具”，所以图必须你本人在 StarUML 里画出来，
+不能拿别人给的图片贴进去。这份文档的作用是：把每张图的<strong>元素清单</strong>列清楚、把
+<strong>操作步骤</strong>精确到点哪个菜单、再给一张<strong>目标效果图</strong>供你对照。
+照着做，一张图 15～20 分钟。<br><br>
+四张图分工：用例图定“系统做什么”，活动图讲“一个情景怎么走完”，顺序图讲“谁和谁在什么时候说话”，
+状态图讲“数据在生命周期里怎么变”。
+</div>
+
+<div class="warn">
+<strong>先看这里：StarUML 6 是商业软件，个人版 $99，不买许可证会有水印和元素数量限制。</strong><br>
+下面第二到第五节写的是 StarUML 的操作。如果你不打算买，用 <strong>draw.io</strong> 替代——
+两者的 UML 概念完全对应，只是菜单位置不同，第四节的元素清单和参考图可以照用。<br><br>
+本机已经给你备好了两套：① VSCode 里已装 <strong>draw.io 扩展</strong>（拖拽式，Ctrl+Shift+P 搜 Draw.io）；
+② 桌面 <code>UML工具\</code> 里有 <strong>PlantUML 工具包</strong>——四张图的源码已经写好，
+改文字、双击 bat 就出 PNG。两条路的用法见该文件夹的「使用说明.txt」。
+</div>
+
+<h3>StarUML 与 draw.io 操作对照</h3>
+<table>
+<tr><th style="width:130px">要做的事</th><th style="width:240px">StarUML</th><th>draw.io</th></tr>
+<tr><td>新建图</td><td>右键 Model → Add Diagram → 选图类型</td><td>File → New；左侧形状库直接拖，不分图类型</td></tr>
+<tr><td>放一个元素</td><td>工具箱选元素 → 画布点一下</td><td>左侧形状库里展开 UML，把元素拖到画布</td></tr>
+<tr><td>改名字</td><td>双击元素</td><td>双击元素，或右侧 Format 面板改</td></tr>
+<tr><td>画关联线</td><td>选 Association 工具，从元素拖到元素</td><td>鼠标移到元素边缘出现蓝色箭头，直接拖到目标</td></tr>
+<tr><td>改成虚线</td><td>用 Include / Extend 专用工具</td><td>选中线 → 右侧 Style → Line 选 Dashed，再补箭头</td></tr>
+<tr><td>加 «include»</td><td>自动带标签</td><td>双击线的中段输入文字</td></tr>
+<tr><td>组合片段 alt</td><td>工具箱 Combined Fragment</td><td>UML 形状库里的 Combined Fragment，或自己画一个矩形外框</td></tr>
+<tr><td>导出 PNG</td><td>File → Export Diagram As → PNG</td><td>File → Export as → PNG，Zoom 设 200%～300%</td></tr>
+</table>
+
+<h2>零、开工前：装好、看一眼、改三个设置</h2>
+
+<h3>1. 安装</h3>
+<p>官网 <code>staruml.io</code> 下载 StarUML 6（Windows 版）。安装完是英文界面，<strong>不用装汉化包</strong>——
+汉化包版本对不上反而会让菜单错位，我下面的步骤会给英文菜单名同时标注中文含义。</p>
+
+<h3>2. 认准三个区域</h3>
+<table>
+<tr><th style="width:130px">区域</th><th>位置</th><th>你在这里做什么</th></tr>
+<tr><td><strong>Model Explorer</strong></td><td>左上，树形结构</td><td>右键 Model → Add Diagram 新建图；双击节点改名</td></tr>
+<tr><td><strong>Toolbox</strong></td><td>左侧，竖排图标</td><td>选元素（Actor / Use Case / Action / Lifeline…），然后在画布上点一下</td></tr>
+<tr><td><strong>Properties</strong></td><td>右下</td><td>改名字、改线型（虚线/实线）、加构造型</td></tr>
+</table>
+
+<h3>3. 三个必须先改的设置</h3>
+<div class="step">
+<ol>
+<li><strong>字体改成中文字体</strong>：<code>Tools → Preferences → Diagram → Font</code>，
+把 <code>Arial</code> 改成 <code>Microsoft YaHei</code>。不改的话中文会变成方框或挤压变形。</li>
+<li><strong>打开网格吸附</strong>：<code>View → Grid</code> 和 <code>View → Snap to Grid</code> 都勾上。
+没吸附的话连线永远歪。</li>
+<li><strong>关掉自动布局</strong>：<code>Format → Auto Layout</code> 不要勾。
+勾了之后你拖好的位置会被它重排，越拖越乱。</li>
+</ol>
+</div>
+
+<div class="warn">
+<strong>最常翻车的一步：连线画出来没有箭头。</strong><br>
+在 Toolbox 里选的如果是 <code>Association</code>，画完是实线无箭头——这是<strong>对的</strong>，
+用例图里 Actor 和 UseCase 之间本来就该是实线无箭头。只有当你要画 include / extend 时才需要虚线箭头，
+这时候要选 <code>Include</code> 或 <code>Extend</code> 这两个专门工具，而不是手动把 Association 改成虚线。
+</div>
+
+<hr>
+
+<h2>一、用例图（Use Case Diagram）</h2>
+
+<p>这张图回答一个问题：<strong>这套系统对外提供哪些服务，谁在用。</strong>
+你负责的模块里，参与者不是只有“用户”，还有两个系统级的参与者——指纹服务和外部的区块链网络。</p>
+
+<h3>1.1 元素清单（照着建，一个不多一个不少）</h3>
+
+<h4>参与者（Actor）— 共 7 个</h4>
+<table>
+<tr><th style="width:70px">编号</th><th style="width:190px">名称</th><th style="width:80px">位置</th><th>说明</th></tr>
+<tr><td>S1</td><td>内容生产者</td><td>左</td><td>提交内容做存证的一方</td></tr>
+<tr><td>S2</td><td>内容传播平台</td><td>左</td><td>批量登记、审核发布</td></tr>
+<tr><td>S3</td><td>监管 / 审计方</td><td>左</td><td>查证、抽检、要证据</td></tr>
+<tr><td>S8</td><td>第三方核验方</td><td>左</td><td>不持有账号，只要能查</td></tr>
+<tr><td>S4</td><td>系统运维管理员</td><td>左</td><td>对账、看列表、处理失败单</td></tr>
+<tr><td>S7</td><td>指纹模型提供方</td><td>右</td><td>外部系统，提供算指纹能力</td></tr>
+<tr><td>S6</td><td>区块链存证网络</td><td>右</td><td>外部系统，FISCO BCOS 联盟链</td></tr>
+</table>
+<p><em>S5「溯源系统本体」是系统自己，不作为 Actor 出现；它画成中间那个矩形边界。</em></p>
+
+<h4>用例（Use Case）— 共 8 个，全部放在系统边界内</h4>
+<table>
+<tr><th style="width:70px">编号</th><th style="width:200px">用例名</th><th>对应需求编号</th></tr>
+<tr><td>UC1</td><td>登记内容存证</td><td>FR-B01</td></tr>
+<tr><td>UC2</td><td>幂等查重</td><td>FR-B02</td></tr>
+<tr><td>UC3</td><td>按指纹查证</td><td>FR-B03</td></tr>
+<tr><td>UC4</td><td>相似内容检索</td><td>FR-B04</td></tr>
+<tr><td>UC5</td><td>列表分页与筛选</td><td>FR-B06 支撑</td></tr>
+<tr><td>UC6</td><td>存证对账</td><td>FR-B06</td></tr>
+<tr><td>UC7</td><td>计算内容指纹</td><td>FR-B02 前置能力</td></tr>
+<tr><td>UC8</td><td>合约写入存证</td><td>FR-C01 / FR-C04</td></tr>
+</table>
+
+<h4>关系（9 条连线）</h4>
+<table>
+<tr><th style="width:230px">从</th><th style="width:200px">到</th><th>类型</th></tr>
+<tr><td>S1 内容生产者</td><td>UC1 登记内容存证</td><td>Association（实线）</td></tr>
+<tr><td>S2 内容传播平台</td><td>UC1 登记内容存证</td><td>Association</td></tr>
+<tr><td>S3 监管审计方</td><td>UC3 按指纹查证</td><td>Association</td></tr>
+<tr><td>S3 监管审计方</td><td>UC4 相似内容检索</td><td>Association</td></tr>
+<tr><td>S8 第三方核验方</td><td>UC3 按指纹查证</td><td>Association</td></tr>
+<tr><td>S8 第三方核验方</td><td>UC4 相似内容检索</td><td>Association</td></tr>
+<tr><td>S4 运维管理员</td><td>UC5 / UC6</td><td>Association（两条）</td></tr>
+<tr><td>UC1 登记内容存证</td><td>UC7 计算内容指纹</td><td><strong>Include</strong>（虚线箭头）</td></tr>
+<tr><td>UC1 登记内容存证</td><td>UC8 合约写入存证</td><td><strong>Include</strong>（虚线箭头）</td></tr>
+</table>
+
+<h3>1.2 操作步骤</h3>
+<div class="step">
+<ol>
+<li>左侧 Model Explorer 里<strong>右键 <code>Model</code> → <code>Add Diagram</code> → <code>Use Case Diagram</code></strong>，改名 <code>图1 用例图</code>。</li>
+<li>工具箱（Toolbox）里选 <strong><code>System Boundary</code></strong>，在画布中间拖一个<b>竖长</b>矩形，
+双击顶部标题改成 <code>AI 生成内容可信标识系统（存证与核验）</code>。</li>
+<li>先放用例。工具箱选 <strong><code>Use Case</code></strong>，在矩形内<strong>左列</strong>竖着点 6 次，
+依次命名 UC1 登记内容存证、UC2 幂等查重、UC3 按指纹查证、UC4 相似内容检索、UC5 列表分页与筛选、UC6 存证对账。</li>
+<li>再在<strong>右列</strong>点 2 次，放 UC7 计算内容指纹（上）、UC8 合约写入存证（下）。<br>
+    <span class="tag">排版</span>左列间距均匀，右列两个用例分别与 UC1、UC2 大致等高，后面连线才不会打架。</li>
+<li>工具箱选 <strong><code>Actor</code></strong>，在矩形左外侧竖着放 5 个，命名 S1 内容生产者、S2 内容传播平台、
+    S3 监管 / 审计方、S8 第三方核验方、S4 系统运维管理员。</li>
+<li>右侧再放 2 个 Actor：S7 指纹模型提供方、S6 区块链存证网络。</li>
+<li>连线用工具箱的 <strong><code>Association</code></strong>：<strong>按住 Actor 上边缘的小圆点，拖到椭圆边缘</strong>，
+    按 1.1 那张表连 7 条 Association。箭头方向不用管，用例图的关联本来就是无箭头的实线。</li>
+<li>include 用工具箱的 <strong><code>Include</code></strong>（不是 Association 手改虚线）：
+    从 UC1 拖到 UC7、从 UC1 拖到 UC8。画完会自动带 <code>&lt;&lt;include&gt;&gt;</code> 标签和虚线箭头。</li>
+<li>检查箭头方向：<strong>箭头必须指向被包含的用例</strong>（UC1 → UC7），
+    反了就是“计算指纹包含了登记”，逻辑颠倒，这是这张图最容易被扣分的地方。</li>
+</ol>
+</div>
+
+<div class="fig">
+<svg viewBox="0 0 1020 790" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, SimHei, sans-serif">
+  <defs>
+    <marker id="arw1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#48546a"/>
+    </marker>
+  </defs>
+
+  <!-- 系统边界 -->
+  <rect x="300" y="20" width="460" height="748" fill="#fbfcff" stroke="#8a94a6" stroke-width="1.4" rx="3"/>
+  <text x="530" y="46" text-anchor="middle" font-size="14" fill="#1c2431" font-weight="600">AI 生成内容可信标识系统（存证与核验）</text>
+
+  <!-- 左列用例 -->
+  <g fill="#ffffff" stroke="#3f4b60" stroke-width="1.3">
+    <ellipse cx="440" cy="95" rx="105" ry="30"/>
+    <ellipse cx="440" cy="215" rx="105" ry="30"/>
+    <ellipse cx="440" cy="335" rx="105" ry="30"/>
+    <ellipse cx="440" cy="450" rx="105" ry="30"/>
+    <ellipse cx="440" cy="565" rx="105" ry="30"/>
+    <ellipse cx="440" cy="680" rx="105" ry="30"/>
+  </g>
+  <g font-size="13" fill="#1c2431" text-anchor="middle">
+    <text x="440" y="92">UC1 登记内容存证</text><text x="440" y="110" font-size="11" fill="#7a879c">FR-B01</text>
+    <text x="440" y="212">UC2 幂等查重</text><text x="440" y="230" font-size="11" fill="#7a879c">FR-B02</text>
+    <text x="440" y="332">UC3 按指纹查证</text><text x="440" y="350" font-size="11" fill="#7a879c">FR-B03</text>
+    <text x="440" y="447">UC4 相似内容检索</text><text x="440" y="465" font-size="11" fill="#7a879c">FR-B04</text>
+    <text x="440" y="562">UC5 列表分页与筛选</text><text x="440" y="580" font-size="11" fill="#7a879c">FR-B06 支撑</text>
+    <text x="440" y="677">UC6 存证对账</text><text x="440" y="695" font-size="11" fill="#7a879c">FR-B06</text>
+  </g>
+
+  <!-- 右列用例 -->
+  <g fill="#ffffff" stroke="#3f4b60" stroke-width="1.3">
+    <ellipse cx="650" cy="155" rx="95" ry="28"/>
+    <ellipse cx="650" cy="280" rx="95" ry="28"/>
+  </g>
+  <g font-size="13" fill="#1c2431" text-anchor="middle">
+    <text x="650" y="152">UC7 计算内容指纹</text><text x="650" y="169" font-size="11" fill="#7a879c">调指纹服务</text>
+    <text x="650" y="277">UC8 合约写入存证</text><text x="650" y="294" font-size="11" fill="#7a879c">FR-C01 / C04</text>
+  </g>
+
+  <!-- include 虚线 -->
+  <g stroke="#48546a" stroke-width="1.2" stroke-dasharray="6,4" fill="none">
+    <line x1="505" y1="113" x2="592" y2="138" marker-end="url(#arw1)"/>
+    <line x1="512" y1="120" x2="600" y2="262" marker-end="url(#arw1)"/>
+  </g>
+  <text x="570" y="118" font-size="10.5" fill="#5b6880">«include»</text>
+  <text x="575" y="205" font-size="10.5" fill="#5b6880">«include»</text>
+
+  <!-- 左侧参与者 -->
+  <g stroke="#1c2431" stroke-width="1.5" fill="none" stroke-linecap="round">
+    <!-- S1 -->
+    <circle cx="150" cy="72" r="11" fill="#fff"/><line x1="150" y1="83" x2="150" y2="112"/>
+    <line x1="130" y1="94" x2="170" y2="94"/><line x1="150" y1="112" x2="136" y2="134"/><line x1="150" y1="112" x2="164" y2="134"/>
+    <!-- S2 -->
+    <circle cx="150" cy="192" r="11" fill="#fff"/><line x1="150" y1="203" x2="150" y2="232"/>
+    <line x1="130" y1="214" x2="170" y2="214"/><line x1="150" y1="232" x2="136" y2="254"/><line x1="150" y1="232" x2="164" y2="254"/>
+    <!-- S3 -->
+    <circle cx="150" cy="312" r="11" fill="#fff"/><line x1="150" y1="323" x2="150" y2="352"/>
+    <line x1="130" y1="334" x2="170" y2="334"/><line x1="150" y1="352" x2="136" y2="374"/><line x1="150" y1="352" x2="164" y2="374"/>
+    <!-- S8 -->
+    <circle cx="150" cy="427" r="11" fill="#fff"/><line x1="150" y1="438" x2="150" y2="467"/>
+    <line x1="130" y1="449" x2="170" y2="449"/><line x1="150" y1="467" x2="136" y2="489"/><line x1="150" y1="467" x2="164" y2="489"/>
+    <!-- S4 -->
+    <circle cx="150" cy="600" r="11" fill="#fff"/><line x1="150" y1="611" x2="150" y2="640"/>
+    <line x1="130" y1="622" x2="170" y2="622"/><line x1="150" y1="640" x2="136" y2="662"/><line x1="150" y1="640" x2="164" y2="662"/>
+  </g>
+  <g font-size="12" fill="#1c2431" text-anchor="middle">
+    <text x="150" y="154">S1 内容生产者</text>
+    <text x="150" y="274">S2 内容传播平台</text>
+    <text x="150" y="394">S3 监管 / 审计方</text>
+    <text x="150" y="509">S8 第三方核验方</text>
+    <text x="150" y="682">S4 系统运维管理员</text>
+  </g>
+
+  <!-- 右侧参与者 -->
+  <g stroke="#1c2431" stroke-width="1.5" fill="none" stroke-linecap="round">
+    <circle cx="880" cy="132" r="11" fill="#fff"/><line x1="880" y1="143" x2="880" y2="172"/>
+    <line x1="860" y1="154" x2="900" y2="154"/><line x1="880" y1="172" x2="866" y2="194"/><line x1="880" y1="172" x2="894" y2="194"/>
+    <circle cx="880" cy="257" r="11" fill="#fff"/><line x1="880" y1="268" x2="880" y2="297"/>
+    <line x1="860" y1="279" x2="900" y2="279"/><line x1="880" y1="297" x2="866" y2="319"/><line x1="880" y1="297" x2="894" y2="319"/>
+  </g>
+  <g font-size="12" fill="#1c2431" text-anchor="middle">
+    <text x="880" y="214">S7 指纹模型提供方</text>
+    <text x="880" y="341">S6 区块链存证网络</text>
+    <text x="880" y="357" font-size="10.5" fill="#7a879c">FISCO BCOS</text>
+  </g>
+
+  <!-- 关联线 -->
+  <g stroke="#48546a" stroke-width="1.2">
+    <line x1="168" y1="90" x2="332" y2="92"/>
+    <line x1="172" y1="210" x2="346" y2="100"/>
+    <line x1="172" y1="330" x2="334" y2="335"/>
+    <line x1="172" y1="440" x2="334" y2="449"/>
+    <line x1="866" y1="154" x2="748" y2="155"/>
+    <line x1="866" y1="279" x2="748" y2="280"/>
+  </g>
+  <!-- S4 到 UC5 / UC6 -->
+  <g stroke="#48546a" stroke-width="1.2">
+    <line x1="168" y1="615" x2="334" y2="570"/>
+    <line x1="168" y1="625" x2="334" y2="676"/>
+  </g>
+</svg>
+</div>
+<div class="cap">图 1　用例图（目标效果，你在 StarUML 里连出来的应当与这张一致）</div>
+
+<div class="warn">
+<strong>不要把这些画进去：</strong>“登录”“注册”“修改密码”这类通用用例。
+老师看的是你对<strong>自己模块</strong>的理解，通用用例会稀释重点，而且和存证业务无关。
+另外别把 UC7、UC8 画成 Actor——它们是系统内部能力，是“被包含的用例”。
+</div>
+
+<hr>
+
+<h2>二、活动图（Activity Diagram）</h2>
+
+<p>用例图只说了“有登记这件事”，活动图要讲清楚<strong>登记这条情景到底怎么一步步走完，中途在哪几个点会分岔</strong>。
+这张图是你后面答辩时最能救命的一张——被问到“上链失败怎么办”，直接指图上的分支。</p>
+
+<h3>2.1 情景选择</h3>
+<div class="lead">
+<strong>情景 S-1「平台批量登记一条 AI 生成内容」</strong><br>
+触发者：S2 内容传播平台。前置条件：平台已获得写入授权。后置条件：内容在链上产生一条不可篡改存证，
+并在链下索引中可被检索到；若上链失败，记录进入待重试状态，<strong>不会丢失</strong>。
+</div>
+
+<h3>2.2 元素清单</h3>
+<table>
+<tr><th style="width:150px">类型</th><th style="width:60px">数量</th><th>内容</th></tr>
+<tr><td>Initial Node</td><td>1</td><td>起始黑圆点</td></tr>
+<tr><td>Action</td><td>10</td><td>选择文件并填写元数据 / 校验格式与大小 / 调用指纹服务计算指纹 / 计算 fingerprint_key / 链上 exists 查重 / 调用合约 store 上链 / 写入链下索引并置 confirmed / 标记 failed 可重试 / 返回 400 参数错误 / 返回首次凭证（幂等） / 返回凭证 txHash+blockNumber</td></tr>
+<tr><td>Decision</td><td>3</td><td>格式是否合法？ / 链上是否已存在？ / receipt.status 是否为 0？</td></tr>
+<tr><td>Final Node</td><td>4</td><td>四条结束路径</td></tr>
+<tr><td>Control Flow</td><td>14</td><td>所有连线</td></tr>
+</table>
+
+<h3>2.3 操作步骤</h3>
+<div class="step">
+<ol>
+<li>右键 Model → Add Diagram → <strong><code>Activity Diagram</code></strong>。</li>
+<li>工具箱选 <strong><code>Initial</code></strong>（实心黑圆），放在画布最上方正中间。</li>
+<li>选 <strong><code>Action</code></strong> 放矩形，<strong>宽度统一拉到一样宽</strong>（约 200px），
+    从上往下排。宽度不一致是这张图看起来业余的主要原因。</li>
+<li>判断节点用 <strong><code>Decision</code></strong>（菱形）。三个判断分别放在第 2 步之后、查重之后、上链之后。</li>
+<li>连线用 <strong><code>Control Flow</code></strong>：从上一个节点的<strong>下边缘小方块</strong>拖到下一个节点的上边缘。
+    分支出来的线从菱形左右顶点拖出。</li>
+<li>分支线要<strong>双击加标签</strong>：写 <code>[不合法]</code> / <code>[合法]</code>、<code>[已存在]</code> / <code>[不存在]</code>、
+    <code>[status ≠ 0]</code> / <code>[status = 0]</code>。不写标签的判断节点等于没判断。</li>
+<li>四条结束路径各放一个 <strong><code>Final</code></strong>（黑圆外加圆环）。</li>
+<li>最后把右侧三个“返回/异常”分支的 x 坐标对齐到同一条竖线上，图会立刻显得专业很多。</li>
+</ol>
+</div>
+
+<div class="fig">
+<svg viewBox="0 0 900 1150" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, SimHei, sans-serif">
+  <defs>
+    <marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3f4b60"/>
+    </marker>
+  </defs>
+
+  <!-- 起始 -->
+  <circle cx="450" cy="38" r="12" fill="#1c2431"/>
+
+  <!-- A1 -->
+  <rect x="345" y="76" width="210" height="48" rx="16" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+  <text x="450" y="105" text-anchor="middle" font-size="13" fill="#1c2431">选择文件并填写元数据</text>
+
+  <!-- A2 -->
+  <rect x="345" y="164" width="210" height="48" rx="16" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+  <text x="450" y="193" text-anchor="middle" font-size="13" fill="#1c2431">校验格式与大小</text>
+
+  <!-- D1 -->
+  <path d="M450,246 L522,290 L450,334 L378,290 Z" fill="#fff" stroke="#3f4b60" stroke-width="1.3"/>
+  <text x="450" y="294" text-anchor="middle" font-size="12" fill="#1c2431">格式合法？</text>
+
+  <!-- A3 参数错误 -->
+  <rect x="620" y="266" width="220" height="48" rx="16" fill="#fff1ef" stroke="#b4462f" stroke-width="1.3"/>
+  <text x="730" y="295" text-anchor="middle" font-size="13" fill="#7c2d12">返回 400 参数错误</text>
+  <circle cx="730" cy="372" r="11" fill="none" stroke="#1c2431" stroke-width="1.5"/><circle cx="730" cy="372" r="6" fill="#1c2431"/>
+
+  <!-- A4 -->
+  <rect x="345" y="368" width="210" height="48" rx="16" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+  <text x="450" y="397" text-anchor="middle" font-size="13" fill="#1c2431">调用指纹服务计算指纹</text>
+
+  <!-- A5 -->
+  <rect x="330" y="456" width="240" height="48" rx="16" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+  <text x="450" y="477" text-anchor="middle" font-size="12.5" fill="#1c2431">计算 fingerprint_key</text>
+  <text x="450" y="494" text-anchor="middle" font-size="11.5" fill="#5b6880">= SHA-256（向量字节）</text>
+
+  <!-- A6 -->
+  <rect x="330" y="544" width="240" height="48" rx="16" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+  <text x="450" y="565" text-anchor="middle" font-size="12.5" fill="#1c2431">链上 exists(key) 查重</text>
+  <text x="450" y="582" text-anchor="middle" font-size="11" fill="#5b6880">eth_call，不消耗 gas</text>
+
+  <!-- D2 -->
+  <path d="M450,626 L522,670 L450,714 L378,670 Z" fill="#fff" stroke="#3f4b60" stroke-width="1.3"/>
+  <text x="450" y="674" text-anchor="middle" font-size="12" fill="#1c2431">已存在？</text>
+
+  <!-- A7 幂等返回 -->
+  <rect x="600" y="646" width="250" height="48" rx="16" fill="#eefbf4" stroke="#0f7b4f" stroke-width="1.3"/>
+  <text x="725" y="666" text-anchor="middle" font-size="12.5" fill="#065f46">返回首次凭证</text>
+  <text x="725" y="683" text-anchor="middle" font-size="11" fill="#0f7b4f">alreadyExists = true，不重复上链</text>
+  <circle cx="725" cy="748" r="11" fill="none" stroke="#1c2431" stroke-width="1.5"/><circle cx="725" cy="748" r="6" fill="#1c2431"/>
+
+  <!-- A8 -->
+  <rect x="330" y="748" width="240" height="48" rx="16" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+  <text x="450" y="769" text-anchor="middle" font-size="12.5" fill="#1c2431">调用合约 store(...) 上链</text>
+  <text x="450" y="786" text-anchor="middle" font-size="11" fill="#5b6880">sendTransaction</text>
+
+  <!-- D3 -->
+  <path d="M450,830 L522,874 L450,918 L378,874 Z" fill="#fff" stroke="#3f4b60" stroke-width="1.3"/>
+  <text x="450" y="871" text-anchor="middle" font-size="11.5" fill="#1c2431">receipt.status</text>
+  <text x="450" y="886" text-anchor="middle" font-size="11.5" fill="#1c2431">= 0？</text>
+
+  <!-- A9 failed -->
+  <rect x="620" y="850" width="230" height="48" rx="16" fill="#fff1ef" stroke="#b4462f" stroke-width="1.3"/>
+  <text x="735" y="870" text-anchor="middle" font-size="12.5" fill="#7c2d12">标记 failed，返回可重试</text>
+  <text x="735" y="887" text-anchor="middle" font-size="11" fill="#b4462f">不产生新记录</text>
+  <circle cx="735" cy="952" r="11" fill="none" stroke="#1c2431" stroke-width="1.5"/><circle cx="735" cy="952" r="6" fill="#1c2431"/>
+
+  <!-- A10 -->
+  <rect x="320" y="952" width="260" height="48" rx="16" fill="#eefbf4" stroke="#0f7b4f" stroke-width="1.3"/>
+  <text x="450" y="973" text-anchor="middle" font-size="12.5" fill="#065f46">写入链下索引，置 confirmed</text>
+  <text x="450" y="990" text-anchor="middle" font-size="11" fill="#0f7b4f">INSERT ai_evidence</text>
+
+  <!-- A11 -->
+  <rect x="330" y="1040" width="240" height="48" rx="16" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+  <text x="450" y="1061" text-anchor="middle" font-size="12.5" fill="#1c2431">返回凭证</text>
+  <text x="450" y="1078" text-anchor="middle" font-size="11" fill="#5b6880">txHash + blockNumber</text>
+
+  <circle cx="450" cy="1128" r="11" fill="none" stroke="#1c2431" stroke-width="1.5"/><circle cx="450" cy="1128" r="6" fill="#1c2431"/>
+
+  <!-- 连线 -->
+  <g stroke="#3f4b60" stroke-width="1.3" fill="none" marker-end="url(#arw2)">
+    <line x1="450" y1="50" x2="450" y2="74"/>
+    <line x1="450" y1="124" x2="450" y2="162"/>
+    <line x1="450" y1="212" x2="450" y2="244"/>
+    <line x1="522" y1="290" x2="618" y2="290"/>
+    <line x1="730" y1="314" x2="730" y2="359"/>
+    <line x1="450" y1="334" x2="450" y2="366"/>
+    <line x1="450" y1="416" x2="450" y2="454"/>
+    <line x1="450" y1="504" x2="450" y2="542"/>
+    <line x1="450" y1="592" x2="450" y2="624"/>
+    <line x1="522" y1="670" x2="598" y2="670"/>
+    <line x1="725" y1="694" x2="725" y2="735"/>
+    <line x1="450" y1="714" x2="450" y2="746"/>
+    <line x1="450" y1="796" x2="450" y2="828"/>
+    <line x1="522" y1="874" x2="618" y2="874"/>
+    <line x1="735" y1="898" x2="735" y2="939"/>
+    <line x1="450" y1="918" x2="450" y2="950"/>
+    <line x1="450" y1="1000" x2="450" y2="1038"/>
+    <line x1="450" y1="1088" x2="450" y2="1115"/>
+  </g>
+
+  <!-- 分支标签 -->
+  <g font-size="11" fill="#5b6880">
+    <text x="540" y="282">[不合法]</text>
+    <text x="458" y="354">[合法]</text>
+    <text x="536" y="660">[已存在]</text>
+    <text x="458" y="736">[不存在]</text>
+    <text x="536" y="866">[status ≠ 0]</text>
+    <text x="458" y="938">[status = 0]</text>
+  </g>
+</svg>
+</div>
+<div class="cap">图 2　活动图：情景 S-1「平台批量登记一条 AI 生成内容」</div>
+
+<div class="ok">
+<strong>这张图的三个得分点，文字说明里一定要写出来：</strong><br>
+① 查重发生在<strong>上链之前</strong>，靠链上 <code>exists()</code> 的 <code>eth_call</code> 完成，不改状态、不花 gas；<br>
+② <strong>上链失败不等于登记失败</strong>——记录落到 failed 并可重试，重试复用同一 content_id，不产生第二条；<br>
+③ 只有 <code>receipt.status = 0</code> 才写链下索引，保证“库里有的一定在链上”，不会出现库里存在但链上没有的假凭证。
+</div>
+
+<hr>
+
+<h2>三、顺序图（Sequence Diagram）</h2>
+
+<p>活动图讲的是“流程走向”，顺序图讲的是<strong>这条流程里对象之间的消息时序</strong>。
+同一个情景 S-1，换成顺序图视角，能看到<strong>一次上传触发了几次跨系统调用、哪几步是同步阻塞的</strong>。</p>
+
+<h3>3.1 生命线（Lifeline）— 共 7 条</h3>
+<table>
+<tr><th style="width:60px">序</th><th style="width:230px">名称</th><th>角色</th></tr>
+<tr><td>1</td><td>:Web 前端</td><td>Vue3 页面，只负责选文件、发请求、展示结果</td></tr>
+<tr><td>2</td><td>:EvidenceController</td><td>参数校验、统一响应包装</td></tr>
+<tr><td>3</td><td>:EvidenceService</td><td>业务编排：算 key、查重、上链、写库</td></tr>
+<tr><td>4</td><td>:FingerprintClient</td><td>指纹服务的适配层，可切换本地/远程</td></tr>
+<tr><td>5</td><td>:指纹服务（FastAPI）</td><td>外部系统，输出 512 维 CLIP 向量</td></tr>
+<tr><td>6</td><td>:AIContentEvidence 合约</td><td>链上合约，运行在 FISCO BCOS</td></tr>
+<tr><td>7</td><td>:MySQL 索引库</td><td>链下派生副本</td></tr>
+</table>
+
+<h3>3.2 消息序列（14 条，注意 8 和 9 是自调用）</h3>
+<div class="step">
+<ol>
+<li>前端 → Controller：<code>POST /api/evidence/upload</code>（file, aiModel, creator）</li>
+<li>Controller → Service：<code>register(bytes, filename, meta)</code></li>
+<li>Service → FingerprintClient：<code>image(bytes, filename)</code></li>
+<li>FingerprintClient → 指纹服务：<code>POST /api/fingerprint</code>（multipart，同步阻塞）</li>
+<li>指纹服务 ⇠ 返回：<code>vector_hex</code>（512 维 / 4096 字符）+ <code>model_version</code></li>
+<li>FingerprintClient ⇠ Service：FingerprintResult</li>
+<li>Service → Service（<strong>自调用</strong>）：<code>fingerprint_key = SHA-256(向量字节)</code></li>
+<li>Service → 合约：<code>exists(key)</code>，标注 <code>{ eth_call }</code></li>
+<li>合约 ⇠ Service：true / false</li>
+<li><strong>alt 片段</strong>：<br>
+    [已存在] Service ⇠ Controller：返回首次凭证，<code>alreadyExists=true</code><br>
+    [不存在] Service → 合约：<code>store(key, contentType, aiModel, creator, metadata)</code><br>
+    　　　　合约 ⇠ Service：<code>receipt(txHash, blockNumber, status=0)</code><br>
+    　　　　Service → MySQL：<code>INSERT ai_evidence</code><br>
+    　　　　MySQL ⇠ Service：ok<br>
+    　　　　Service ⇠ Controller：凭证，<code>status=confirmed</code></li>
+<li>Controller ⇠ 前端：<code>{code:0, data:{fingerprintKey, txHash, blockNumber}}</code></li>
+</ol>
+</div>
+
+<h3>3.3 操作步骤</h3>
+<div class="step">
+<ol>
+<li>右键 Model → Add Diagram → <strong><code>Sequence Diagram</code></strong>。</li>
+<li>工具箱选 <strong><code>Lifeline</code></strong>，<strong>从左到右</strong>横排点 7 次。
+    顶部矩形自动带 <code>:ClassName</code> 前缀，双击改成 <code>:Web 前端</code> 这种格式。</li>
+<li>发消息用工具箱的 <strong><code>Message</code></strong>（实线实心箭头）：
+    在发送方生命线上按住、横拖到接收方生命线。它会自动吸附到生命线上。</li>
+<li>返回消息用 <strong><code>Reply Message</code></strong>（虚线空心箭头）。区分同步调用和返回，
+    这是顺序图的基本礼貌，全画实线会被认为没掌握。</li>
+<li>自调用：从 Service 生命线横向拖一小段再折回来，或者用工具箱的 <strong><code>Self Message</code></strong>。</li>
+<li>加组合片段：工具箱选 <strong><code>Combined Fragment</code></strong>，框住第 10 步那几条消息，
+    双击左上角标签把 <code>opt</code> 改成 <code>alt</code>。</li>
+<li>加守卫条件：组合片段里会出现分隔虚线，双击虚线添加 <strong><code>Interaction Operand</code></strong>，
+    再点它写 <code>[已存在]</code> 和 <code>[不存在]</code> 两个操作数。</li>
+<li>给 <code>exists()</code> 那条消息加构造型：选中消息 → 右下 Properties → <code>Stereotype</code> 输入
+    <code>eth_call</code>，或者直接双击消息名写成 <code>exists(key) { eth_call }</code>。</li>
+</ol>
+</div>
+
+<div class="fig">
+<svg viewBox="0 0 1060 880" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, SimHei, sans-serif">
+  <defs>
+    <marker id="sync" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1c2431"/>
+    </marker>
+    <marker id="ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9" fill="none" stroke="#5b6880" stroke-width="1.4"/>
+    </marker>
+  </defs>
+
+  <!-- 生命线头 -->
+  <g font-size="11.5" fill="#1c2431" text-anchor="middle">
+    <rect x="35" y="28" width="120" height="46" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+    <text x="95" y="56">:Web 前端</text>
+    <rect x="180" y="28" width="130" height="46" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+    <text x="245" y="49">:Evidence</text><text x="245" y="64">Controller</text>
+    <rect x="330" y="28" width="130" height="46" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+    <text x="395" y="49">:Evidence</text><text x="395" y="64">Service</text>
+    <rect x="480" y="28" width="130" height="46" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+    <text x="545" y="49">:Fingerprint</text><text x="545" y="64">Client</text>
+    <rect x="630" y="28" width="130" height="46" fill="#fff7e8" stroke="#a5741c" stroke-width="1.3"/>
+    <text x="695" y="49">:指纹服务</text><text x="695" y="64" font-size="10.5">(FastAPI)</text>
+    <rect x="780" y="28" width="140" height="46" fill="#fff7e8" stroke="#a5741c" stroke-width="1.3"/>
+    <text x="850" y="49">:AIContentEvidence</text><text x="850" y="64" font-size="10.5">合约 · FISCO BCOS</text>
+    <rect x="935" y="28" width="120" height="46" fill="#eefbf4" stroke="#0f7b4f" stroke-width="1.3"/>
+    <text x="995" y="56">:MySQL 索引库</text>
+  </g>
+
+  <!-- 虚线生命线 -->
+  <g stroke="#98a3b6" stroke-width="1.1" stroke-dasharray="5,5">
+    <line x1="95" y1="74" x2="95" y2="820"/>
+    <line x1="245" y1="74" x2="245" y2="820"/>
+    <line x1="395" y1="74" x2="395" y2="820"/>
+    <line x1="545" y1="74" x2="545" y2="820"/>
+    <line x1="695" y1="74" x2="695" y2="820"/>
+    <line x1="850" y1="74" x2="850" y2="820"/>
+    <line x1="995" y1="74" x2="995" y2="820"/>
+  </g>
+
+  <!-- 激活条 -->
+  <rect x="241" y="100" width="8" height="700" fill="#c9d5f5" stroke="#7d8db0"/>
+  <rect x="391" y="120" width="8" height="660" fill="#c9d5f5" stroke="#7d8db0"/>
+
+  <!-- 1 前端 -> Controller -->
+  <line x1="95" y1="108" x2="238" y2="108" stroke="#1c2431" stroke-width="1.4" marker-end="url(#sync)"/>
+  <text x="102" y="103" font-size="11.5" fill="#1c2431">POST /api/evidence/upload (file, aiModel, creator)</text>
+
+  <!-- 2 Controller -> Service -->
+  <line x1="245" y1="142" x2="388" y2="142" stroke="#1c2431" stroke-width="1.4" marker-end="url(#sync)"/>
+  <text x="252" y="137" font-size="11.5" fill="#1c2431">register(bytes, meta)</text>
+
+  <!-- 3 Service -> FPC -->
+  <line x1="399" y1="176" x2="538" y2="176" stroke="#1c2431" stroke-width="1.4" marker-end="url(#sync)"/>
+  <text x="406" y="171" font-size="11.5" fill="#1c2431">image(bytes)</text>
+
+  <!-- 4 FPC -> 指纹服务 -->
+  <line x1="545" y1="210" x2="688" y2="210" stroke="#1c2431" stroke-width="1.4" marker-end="url(#sync)"/>
+  <text x="552" y="199" font-size="11" fill="#1c2431">POST /fingerprint</text>
+  <text x="552" y="219" font-size="10" fill="#7a879c">同步阻塞 13～26 s</text>
+
+  <!-- 5 返回 -->
+  <line x1="695" y1="244" x2="552" y2="244" stroke="#5b6880" stroke-width="1.2" stroke-dasharray="7,4" marker-end="url(#ret)"/>
+  <text x="560" y="239" font-size="10.5" fill="#48546a">vector_hex 512d + model_version</text>
+
+  <!-- 6 返回 -->
+  <line x1="545" y1="278" x2="402" y2="278" stroke="#5b6880" stroke-width="1.2" stroke-dasharray="7,4" marker-end="url(#ret)"/>
+  <text x="410" y="273" font-size="10.5" fill="#48546a">FingerprintResult</text>
+
+  <!-- 7 自调用 -->
+  <path d="M399,308 L440,308 L440,340 L402,340" fill="none" stroke="#1c2431" stroke-width="1.4" marker-end="url(#sync)"/>
+  <text x="446" y="318" font-size="11" fill="#1c2431">fingerprint_key =</text>
+  <text x="446" y="332" font-size="11" fill="#1c2431">SHA-256(向量字节)</text>
+
+  <!-- 8 exists -->
+  <line x1="399" y1="372" x2="843" y2="372" stroke="#1c2431" stroke-width="1.4" marker-end="url(#sync)"/>
+  <text x="406" y="367" font-size="11.5" fill="#1c2431">exists(key)</text>
+  <text x="480" y="367" font-size="10.5" fill="#7a879c">{ eth_call · 不消耗 gas }</text>
+
+  <!-- 9 返回 -->
+  <line x1="850" y1="402" x2="402" y2="402" stroke="#5b6880" stroke-width="1.2" stroke-dasharray="7,4" marker-end="url(#ret)"/>
+  <text x="600" y="397" font-size="10.5" fill="#48546a">true / false</text>
+
+  <!-- alt 框 -->
+  <rect x="330" y="424" width="680" height="322" fill="none" stroke="#3f4b60" stroke-width="1.3"/>
+  <rect x="330" y="424" width="46" height="22" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.3"/>
+  <text x="353" y="439" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2431">alt</text>
+
+  <!-- 操作数1 -->
+  <text x="336" y="462" font-size="11" fill="#7c2d12">[已存在]</text>
+  <line x1="395" y1="480" x2="248" y2="480" stroke="#5b6880" stroke-width="1.2" stroke-dasharray="7,4" marker-end="url(#ret)"/>
+  <text x="255" y="475" font-size="10.5" fill="#48546a">首次凭证（幂等）</text>
+
+  <!-- 分隔线 -->
+  <line x1="330" y1="498" x2="1010" y2="498" stroke="#8a94a6" stroke-width="1" stroke-dasharray="6,4"/>
+  <text x="336" y="516" font-size="11" fill="#065f46">[不存在]</text>
+
+  <!-- store -->
+  <line x1="399" y1="534" x2="843" y2="534" stroke="#1c2431" stroke-width="1.4" marker-end="url(#sync)"/>
+  <text x="406" y="529" font-size="11.5" fill="#1c2431">store(key, contentType, aiModel, creator, metadata)</text>
+  <text x="406" y="548" font-size="10" fill="#7a879c">sendTransaction</text>
+
+  <!-- receipt -->
+  <line x1="850" y1="572" x2="402" y2="572" stroke="#5b6880" stroke-width="1.2" stroke-dasharray="7,4" marker-end="url(#ret)"/>
+  <text x="470" y="567" font-size="10.5" fill="#48546a">receipt(txHash, blockNumber, status=0)</text>
+
+  <!-- INSERT -->
+  <line x1="399" y1="606" x2="988" y2="606" stroke="#1c2431" stroke-width="1.4" marker-end="url(#sync)"/>
+  <text x="406" y="601" font-size="11.5" fill="#1c2431">INSERT ai_evidence (fingerprint_key, vector_hex, ...)</text>
+
+  <line x1="995" y1="636" x2="402" y2="636" stroke="#5b6880" stroke-width="1.2" stroke-dasharray="7,4" marker-end="url(#ret)"/>
+  <text x="640" y="631" font-size="10.5" fill="#48546a">ok</text>
+
+  <!-- 返回 controller -->
+  <line x1="395" y1="672" x2="248" y2="672" stroke="#5b6880" stroke-width="1.2" stroke-dasharray="7,4" marker-end="url(#ret)"/>
+  <text x="255" y="667" font-size="10.5" fill="#48546a">凭证 confirmed</text>
+
+  <!-- alt 框注释 -->
+  <text x="336" y="730" font-size="10" fill="#7a879c">分支互斥：要么幂等返回，要么完整走一遍上链 + 落库</text>
+
+  <!-- 最终返回 -->
+  <line x1="241" y1="782" x2="98" y2="782" stroke="#5b6880" stroke-width="1.2" stroke-dasharray="7,4" marker-end="url(#ret)"/>
+  <text x="103" y="800" font-size="10.5" fill="#48546a">{ code: 0, data: { ... } }</text>
+
+  <!-- 时间轴提示 -->
+  <text x="35" y="855" font-size="10.5" fill="#98a3b6">时间向下流动 · 实线实心箭头 = 同步调用 · 虚线空心箭头 = 返回</text>
+</svg>
+</div>
+<div class="cap">图 3　顺序图：情景 S-1 的对象交互时序</div>
+
+<div class="warn">
+<strong>顺序图最容易错的两处：</strong><br>
+① 把返回消息也画成实线实心箭头。返回必须是虚线空心，7 条消息里至少有 4 条是返回。<br>
+② 忘了 <code>alt</code> 片段，把幂等和正常上链画成一条直线。这个分支是 FR-B02 的核心，
+不画出来等于没体现幂等设计。
+</div>
+
+<hr>
+
+<h2>四、状态图（Statechart Diagram）</h2>
+
+<p>前面三张图都是“动作”，这张图画“数据”。一条存证记录从被提交到最终确定，只有三个状态，
+但<strong>状态之间的迁移条件才是这张图的价值</strong>——它把“什么叫上链成功”这件事定义死了。</p>
+
+<h3>4.1 元素清单</h3>
+<table>
+<tr><th style="width:150px">类型</th><th style="width:70px">数量</th><th>内容</th></tr>
+<tr><td>Initial</td><td>1</td><td>起始</td></tr>
+<tr><td>State</td><td>3</td><td>pending（待确认）/ confirmed（已确认）/ failed（失败）</td></tr>
+<tr><td>Final</td><td>1</td><td>confirmed 之后的终态</td></tr>
+<tr><td>Transition</td><td>5</td><td>见下表</td></tr>
+</table>
+
+<h3>4.2 五条迁移</h3>
+<table>
+<tr><th style="width:110px">从</th><th style="width:110px">到</th><th style="width:230px">触发事件</th><th>守卫条件 / 动作</th></tr>
+<tr><td>初始</td><td>pending</td><td>登记受理</td><td>生成 content_id，返回凭证（不等链确认）</td></tr>
+<tr><td>pending</td><td>confirmed</td><td>收到交易回执</td><td><code>receipt.status = 0x0</code> 且达到确认块高；记录 txHash / blockNumber</td></tr>
+<tr><td>pending</td><td>failed</td><td>回执异常或超时</td><td><code>status ≠ 0</code> 或超过重试窗口</td></tr>
+<tr><td>failed</td><td>pending</td><td>重试</td><td>复用同一 content_id，<strong>不新建记录</strong></td></tr>
+<tr><td>confirmed</td><td>终态</td><td>—</td><td>不可再变更，链上记录不可篡改</td></tr>
+</table>
+
+<h3>4.3 操作步骤</h3>
+<div class="step">
+<ol>
+<li>右键 Model → Add Diagram → <strong><code>Statechart Diagram</code></strong>。</li>
+<li>工具箱选 <strong><code>Initial</code></strong>（实心黑圆）放最左。</li>
+<li>选 <strong><code>State</code></strong> 放圆角矩形 3 个：pending、confirmed、failed。
+    布局建议：pending 放中间，confirmed 放右上，failed 放右下，形成分叉后再汇合的形状。</li>
+<li>状态里可以写内部动作：双击状态，在 <code>entry /</code> 后面写 <code>生成 content_id</code> 之类，
+    显得专业，但不是必须。</li>
+<li>连线用 <strong><code>Transition</code></strong>，每条线<strong>双击写标签</strong>，格式是
+    <code>事件 [守卫条件] / 动作</code>，例如
+    <code>收到回执 [status = 0x0] / 置 confirmed</code>。</li>
+<li>从 confirmed 拉一条线到 <strong><code>Final</code></strong>（黑圆加外环）。</li>
+<li>failed → pending 那条线用<strong>弧形</strong>绕开中间，不要和其他线重叠。</li>
+</ol>
+</div>
+
+<div class="fig">
+<svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, SimHei, sans-serif">
+  <defs>
+    <marker id="arw4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3f4b60"/>
+    </marker>
+  </defs>
+
+  <!-- Initial -->
+  <circle cx="70" cy="235" r="12" fill="#1c2431"/>
+  <text x="70" y="272" text-anchor="middle" font-size="10.5" fill="#7a879c">登记受理</text>
+
+  <!-- pending -->
+  <rect x="180" y="185" width="180" height="100" rx="18" fill="#eef3ff" stroke="#3f4b60" stroke-width="1.5"/>
+  <text x="270" y="225" text-anchor="middle" font-size="14" font-weight="600" fill="#1c2431">pending</text>
+  <text x="270" y="246" text-anchor="middle" font-size="11" fill="#5b6880">待确认 · 已返回凭证</text>
+  <text x="270" y="264" text-anchor="middle" font-size="10.5" fill="#7a879c">content_id 已生成</text>
+
+  <!-- confirmed -->
+  <rect x="480" y="70" width="190" height="100" rx="18" fill="#eefbf4" stroke="#0f7b4f" stroke-width="1.5"/>
+  <text x="575" y="110" text-anchor="middle" font-size="14" font-weight="600" fill="#065f46">confirmed</text>
+  <text x="575" y="132" text-anchor="middle" font-size="11" fill="#0f7b4f">已上链 · 不可篡改</text>
+  <text x="575" y="150" text-anchor="middle" font-size="10.5" fill="#0f7b4f">txHash / blockNumber 已记录</text>
+
+  <!-- failed -->
+  <rect x="480" y="300" width="190" height="100" rx="18" fill="#fff1ef" stroke="#b4462f" stroke-width="1.5"/>
+  <text x="575" y="340" text-anchor="middle" font-size="14" font-weight="600" fill="#7c2d12">failed</text>
+  <text x="575" y="362" text-anchor="middle" font-size="11" fill="#b4462f">回执异常 / 超时</text>
+  <text x="575" y="380" text-anchor="middle" font-size="10.5" fill="#b4462f">记录保留，可重试</text>
+
+  <!-- Final -->
+  <circle cx="790" cy="120" r="13" fill="none" stroke="#1c2431" stroke-width="1.5"/>
+  <circle cx="790" cy="120" r="7" fill="#1c2431"/>
+
+  <!-- 迁移 -->
+  <g stroke="#3f4b60" stroke-width="1.4" fill="none" marker-end="url(#arw4)">
+    <line x1="82" y1="235" x2="176" y2="235"/>
+    <path d="M360,215 C410,215 420,150 476,130"/>
+    <path d="M360,258 C410,258 420,320 476,342"/>
+    <path d="M470,370 C412,398 352,356 332,289" stroke-dasharray="7,4"/>
+    <line x1="670" y1="120" x2="772" y2="120"/>
+  </g>
+
+  <!-- 标签 -->
+  <text x="380" y="234" font-size="11" fill="#1c2431">收到回执</text>
+  <text x="380" y="248" font-size="10.5" fill="#5b6880">[status = 0x0]</text>
+  <text x="380" y="262" font-size="10.5" fill="#5b6880">且达确认块高</text>
+
+  <text x="384" y="300" font-size="11" fill="#1c2431">回执异常</text>
+  <text x="384" y="315" font-size="10.5" fill="#5b6880">[status ≠ 0]</text>
+  <text x="384" y="329" font-size="10.5" fill="#5b6880">或超时</text>
+
+  <text x="244" y="392" font-size="11" fill="#1c2431">重试</text>
+  <text x="244" y="406" font-size="10.5" fill="#5b6880">复用同一 content_id，</text>
+  <text x="244" y="420" font-size="10.5" fill="#5b6880">不新建记录</text>
+
+  <text x="690" y="112" font-size="10.5" fill="#7a879c">不可逆</text>
+
+  <text x="60" y="440" font-size="10.5" fill="#98a3b6">状态迁移标签格式：事件 [守卫条件] / 动作</text>
+</svg>
+</div>
+<div class="cap">图 4　状态图：存证记录的一致性状态机（对应 FR-B05）</div>
+
+<div class="ok">
+<strong>这张图能直接回答答辩里的一个高频问题：</strong>“你怎么知道东西真的上链了？”<br>
+答：不看交易哈希，只看状态迁移的守卫条件——<code>receipt.status = 0x0</code> 且达到确认块高，
+才允许进入 confirmed。交易哈希只能证明“发出去了”，不能证明“成功了”。
+</div>
+
+<hr>
+
+<h2>五、导出与拼成 PDF</h2>
+
+<h3>5.1 每张图导出 PNG</h3>
+<div class="step">
+<ol>
+<li>选中要导出的图（在画布标签页上点一下）。</li>
+<li><code>File → Export Diagram As → PNG</code>。</li>
+<li>弹窗里把 <code>Scale</code> 调到 <strong>2 或 3</strong>（默认 1 打印出来会糊），勾上 <code>Transparent Background</code> 关掉、保持白底。</li>
+<li>文件名按 <code>图1_用例图.png</code> 这样命名，四张图放同一个文件夹。</li>
+</ol>
+</div>
+
+<h3>5.2 拼成 PDF 的两种方式</h3>
+<table>
+<tr><th style="width:130px">方式</th><th>做法</th><th>适合</th></tr>
+<tr><td><strong>Word 转 PDF</strong></td><td>Word 里插图片 + 写说明文字 → 另存为 PDF</td><td>推荐。老师看得惯，页眉页脚、图表编号都好控制</td></tr>
+<tr><td>浏览器打印</td><td>写 HTML → <kbd>Ctrl</kbd>+<kbd>P</kbd> → 目标选“另存为 PDF”</td><td>排版想精确控制时用，但字体要指定</td></tr>
+</table>
+
+<h3>5.3 PDF 的页面结构（照这个骨架写，不会有遗漏）</h3>
+<table>
+<tr><th style="width:60px">页</th><th>内容</th></tr>
+<tr><td>1</td><td>封面：课程名、作业名“基于用例的情景建模”、姓名 张泽学、学号 202426703027、日期</td></tr>
+<tr><td>2</td><td>一、建模范围与情景选取（说明负责模块 = 业务后端 + 存证层，为什么选这几个情景）</td></tr>
+<tr><td>3</td><td>二、用例图 + 图 1 + 说明（参与者、用例、关系三张表 + 一段文字解读）</td></tr>
+<tr><td>4</td><td>三、活动图 + 图 2 + 说明（情景 S-1 的叙事 + 三个分支的业务含义）</td></tr>
+<tr><td>5</td><td>四、顺序图 + 图 3 + 说明（对象职责 + 为什么查重要放在上链前）</td></tr>
+<tr><td>6</td><td>五、状态图 + 图 4 + 说明（三态 + 守卫条件的意义）</td></tr>
+<tr><td>7</td><td>六、情景与需求的追溯表（哪张图覆盖哪个 FR 编号）+ 小结</td></tr>
+</table>
+
+<div class="lead">
+<strong>追溯表是加分项。</strong>做一张两列的表：左列 FR-B01…FR-B08、FR-C01…FR-C04，
+右列写“由哪张图的哪一部分覆盖”。老师一看就知道你不是随手画的图，而是从需求推下来的。
+这张表我可以直接给你。
+</div>
+
+<hr>
+
+<h2>六、五个最常见的扣分点</h2>
+<table>
+<tr><th style="width:44px">#</th><th style="width:300px">现象</th><th>怎么改</th></tr>
+<tr><td>1</td><td>用例图 include 箭头方向反了</td><td>箭头必须指向<strong>被包含</strong>的用例（登记 → 计算指纹）</td></tr>
+<tr><td>2</td><td>活动图判断节点没写分支条件</td><td>每条出边双击加 <code>[条件]</code>，否则判断等于装饰</td></tr>
+<tr><td>3</td><td>顺序图全部用实线实心箭头</td><td>返回消息改成 <code>Reply Message</code>（虚线空心）</td></tr>
+<tr><td>4</td><td>四张图之间对不上</td><td>用例图叫“登记内容存证”，活动图就要出现同名活动；顺序图的生命线要在活动图里能找到对应步骤</td></tr>
+<tr><td>5</td><td>只有图没有文字说明</td><td>作业明确要求“配文字说明”。每张图下面至少 200 字，讲清<strong>为什么这样画</strong>，不是复述图里有什么</td></tr>
+</table>
+
+<div class="warn">
+<strong>关于第 5 点，多说一句。</strong>大部分同学会写成“如图所示，用户上传文件后系统计算指纹然后上链”，
+这种复述拿不到分。<strong>要写的是取舍理由</strong>：为什么查重放在上链前而不是写完再查？
+为什么状态机要有 failed 这个中间态而不是直接报错？为什么指纹向量不上链、只上链它的哈希？
+这些“为什么”才是建模分析，复述只是画图。
+</div>
+
+</div>
+</body>
+</html>
