@@ -1,16 +1,16 @@
 package com.aitrust.contract;
 
-import org.fisco.bcos.sdk.v3.client.Client;
-import org.fisco.bcos.sdk.v3.codec.datatypes.Function;
-import org.fisco.bcos.sdk.v3.codec.datatypes.Type;
-import org.fisco.bcos.sdk.v3.codec.datatypes.TypeReference;
-import org.fisco.bcos.sdk.v3.codec.datatypes.Utf8String;
-import org.fisco.bcos.sdk.v3.codec.datatypes.generated.Uint256;
-import org.fisco.bcos.sdk.v3.codec.datatypes.Bool;
-import org.fisco.bcos.sdk.v3.contract.Contract;
-import org.fisco.bcos.sdk.v3.crypto.keypair.CryptoKeyPair;
-import org.fisco.bcos.sdk.v3.model.TransactionReceipt;
-import org.fisco.bcos.sdk.v3.transaction.model.exception.ContractException;
+import org.fisco.bcos.sdk.abi.TypeReference;
+import org.fisco.bcos.sdk.abi.datatypes.Bool;
+import org.fisco.bcos.sdk.abi.datatypes.Function;
+import org.fisco.bcos.sdk.abi.datatypes.Type;
+import org.fisco.bcos.sdk.abi.datatypes.Utf8String;
+import org.fisco.bcos.sdk.abi.datatypes.generated.Uint256;
+import org.fisco.bcos.sdk.client.Client;
+import org.fisco.bcos.sdk.contract.Contract;
+import org.fisco.bcos.sdk.crypto.keypair.CryptoKeyPair;
+import org.fisco.bcos.sdk.model.TransactionReceipt;
+import org.fisco.bcos.sdk.transaction.model.exception.ContractException;
 
 import java.math.BigInteger;
 import java.util.Arrays;
@@ -27,6 +27,12 @@ import java.util.List;
  * 我们只需要：
  *   - 写方法（store）→ executeTransaction(...) 发一笔上链交易
  *   - 读方法（query/exists）→ executeCallWithMultipleValueReturn(...) 做只读查询
+ *
+ * 【v2 SDK 迁移说明】
+ * 本项目原用 FISCO BCOS Java SDK 3.8.0（org.fisco.bcos.sdk.v3.*）连 3.x 链。
+ * 现改为 SDK 2.9.2（org.fisco.bcos.sdk.*）连 WeBASE 那套 2.11.0 链，原因：
+ * WeBASE-Front 1.5.5 内置的是 SDK 2.9.3，只认 2.x 协议；后端要是还用 v3 SDK，
+ * 两边连的不是同一个东西。迁移后包名去掉 .v3，ABI 编解码类从 codec.datatypes 回到 abi.datatypes。
  */
 public class AIContentEvidence extends Contract {
 

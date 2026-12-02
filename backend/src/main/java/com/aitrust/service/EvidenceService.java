@@ -10,12 +10,12 @@ import com.aitrust.service.fingerprint.FingerprintException;
 import com.aitrust.util.FingerprintKeyUtil;
 import com.aitrust.util.VectorMath;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.fisco.bcos.sdk.v3.codec.datatypes.Type;
-import org.fisco.bcos.sdk.v3.codec.datatypes.Utf8String;
-import org.fisco.bcos.sdk.v3.codec.datatypes.generated.Uint256;
-import org.fisco.bcos.sdk.v3.crypto.CryptoSuite;
-import org.fisco.bcos.sdk.v3.model.TransactionReceipt;
-import org.fisco.bcos.sdk.v3.transaction.model.exception.ContractException;
+import org.fisco.bcos.sdk.abi.datatypes.Type;
+import org.fisco.bcos.sdk.abi.datatypes.Utf8String;
+import org.fisco.bcos.sdk.abi.datatypes.generated.Uint256;
+import org.fisco.bcos.sdk.crypto.CryptoSuite;
+import org.fisco.bcos.sdk.model.TransactionReceipt;
+import org.fisco.bcos.sdk.transaction.model.exception.ContractException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -111,7 +111,9 @@ public class EvidenceService {
 
             result.put("success", true);
             result.put("transactionHash", receipt.getTransactionHash());
-            result.put("blockNumber", receipt.getBlockNumber());
+            // v2 SDK 返回 "0x45" 这类十六进制字符串，统一转成十进制数字再交给上层，
+            // 否则前端和列表页会显示成 "0x45"，和库里的 block_number(BIGINT) 对不上。
+            result.put("blockNumber", toLong(receipt.getBlockNumber()));
             result.put("contentHash", contentHash);
             log.info("存证成功: hash={}, tx={}", contentHash, receipt.getTransactionHash());
         } catch (Exception e) {
@@ -696,8 +698,19 @@ public class EvidenceService {
         if (value instanceof Number) {
             return ((Number) value).longValue();
         }
+        String text = String.valueOf(value).trim();
+        // v2 SDK 的 TransactionReceipt.getBlockNumber() 返回的是 "0x45" 这种十六进制字符串，
+        // 而 v3 返回的是 BigInteger。不认 0x 前缀会导致块高全部存成 NULL，
+        // 列表页就看不到「在第几个块上」——这正是迁移到 v2 之后踩到的坑。
+        if (text.startsWith("0x") || text.startsWith("0X")) {
+            try {
+                return Long.parseLong(text.substring(2), 16);
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
         try {
-            return Long.parseLong(String.valueOf(value));
+            return Long.parseLong(text);
         } catch (NumberFormatException e) {
             return null;
         }

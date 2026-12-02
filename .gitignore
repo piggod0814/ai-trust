@@ -44,6 +44,14 @@ fingerprint-local/models/
 run-out.log
 run-err.log
 
+# ---------- 迁移前的备份快照（含整个数据库 dump，体积大且是一次性的）----------
+.backup-*/
+
+# ---------- v2 SDK 的工作目录副本 ----------
+# backend/conf/ 是从 src/main/resources/conf 拷出来给 v2 SDK 按文件系统路径读的副本，
+# 真正的源是 src/main/resources/conf，这份是运行时产物，不必入库。
+backend/conf/
+
 # ---------- 系统 ----------
 Thumbs.db
 desktop.ini

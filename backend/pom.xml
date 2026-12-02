@@ -32,11 +32,15 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- FISCO BCOS Java SDK：连链、调合约的核心库（版本对齐控制台用的 3.8.0） -->
+        <!-- FISCO BCOS Java SDK：连链、调合约的核心库。
+             【2026-12-02 迁移】从 3.8.0（连 3.x 链）改为 2.9.2（连 WeBASE 的 2.11.0 链）。
+             原因：WeBASE-Front 1.5.5 内置 SDK 2.9.3，只认 2.x 协议；SDK 的 channel 握手协议
+             大版本之间不兼容，v3 SDK 连 v2 节点会直接失败。
+             注意包名差异：v3 是 org.fisco.bcos.sdk.v3.*，v2 是 org.fisco.bcos.sdk.*（没有 .v3）。 -->
         <dependency>
             <groupId>org.fisco-bcos.java-sdk</groupId>
             <artifactId>fisco-bcos-java-sdk</artifactId>
-            <version>3.8.0</version>
+            <version>2.9.2</version>
         </dependency>
 
         <!-- MyBatis：链下索引表的持久层。

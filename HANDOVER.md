@@ -15,8 +15,8 @@
 
 | 模块 | 状态 | 硬证据 |
 |---|---|---|
-| Spring Boot 后端 | ✅ 完成 | 20 个 Java 文件 / 2604 行，11 个对外接口，jar 78MB 已构建 |
-| Solidity 合约 | ⚠️ 能用但有缺口 | 103 行，已部署在本地链 `0x4721d1a7…c104194` |
+| Spring Boot 后端 | ✅ 完成 | 20 个 Java 文件 / 2604 行，11 个对外接口，jar 51MB 已构建 |
+| Solidity 合约 | ⚠️ 能用但有缺口 | 103 行，已部署在本地链 `0x38d6a459…f4b8ec38` |
 | 链下索引（MySQL） | ✅ 完成 | `ai_trust.ai_evidence`，14 字段，含对账自愈 |
 | 指纹服务（本机替身） | ✅ 完成，仅自测 | 8100 端口，CLIP ViT-B/32，与队友协议一致 |
 | 前端（Vue3） | ✅ 能用，**非交付物** | 5173 端口，三页 + 对账 |
@@ -48,7 +48,7 @@
 └──────┬──────────────────────────────────┬───────────────────┘
        │ HTTP                             │ JSON-RPC
 ┌──────▼──────────────────┐   ┌───────────▼───────────────────┐
-│ 能力层  CLIP 指纹服务    │   │ 存证层  FISCO BCOS v3.11       │
+│ 能力层  CLIP 指纹服务    │   │ 存证层  FISCO BCOS v2.11       │
 │ FastAPI（张程昊）        │   │ + AIContentEvidence.sol        │
 │ 512 维向量 + 余弦相似度  │   │ （张泽学）                      │
 └─────────────────────────┘   └───────────────────────────────┘
@@ -135,7 +135,7 @@
 | Node | v22.22.2，npm 10.9.7，registry 用 `registry.npmmirror.com` |
 | Python | 系统 3.12（`%LOCALAPPDATA%\Programs\Python\Python312`）；**python-docx 只装在** `C:\Users\zzx\.workbuddy\binaries\python\envs\default\Scripts\python.exe` |
 | MySQL | **WSL Ubuntu 里**，8.4.11，`root / root123456`，库 `ai_trust`，datadir `//wsl.localhost/Ubuntu/var/lib/mysql` |
-| 链 | **WSL Ubuntu 里**，`~/fisco/nodes/127.0.0.1/`（node0–node3），群组 `group0`，RPC 20200 |
+| 链 | **WSL Ubuntu 里**，`~/webase-deploy/nodes/127.0.0.1/`（node0–node1），群组 `group1`，channel 端口 20200 |
 | 版本控制 | **没有 git 仓库**（`ls -d .git` 为空）。改代码前建议先手工备份关键文件 |
 
 ### 4.1 一个重要限制：agent 启不了 WSL
@@ -158,7 +158,7 @@
 
 ### 4.3 关键地址
 
-- 合约地址：`0x4721d1a77e0e76851d460073e64ea06d9c104194`（本地链 group0 部署的）
+- 合约地址：`0x38d6a459c77c71e6a9222aa4381cce73f4b8ec38`（本地链 group1 部署的）
 - 链证书：`backend/src/main/resources/conf/`（`ca.crt` / `sdk.crt` / `sdk.key`）
 - 指纹阈值：**0.8726**（服务端标定）；后端相似检索默认 0.85
 
@@ -425,7 +425,7 @@ npm run dev -- --port 5173
 ```
 根目录      C:\workspace\ai-trust
 后端        backend\       jar: target\ai-trust-backend-1.0.0.jar   8080
-合约        contracts\AIContentEvidence.sol                        链上 0x4721d1a7…c104194
+合约        contracts\AIContentEvidence.sol                        链上 0x38d6a459…f4b8ec38
 指纹替身    fingerprint-local\   8100   （非交付）
 前端        frontend\          5173   （非交付）
 文档源      期末作业\系统分析\正文_合并.md  →  build.py  →  docx + pdf
